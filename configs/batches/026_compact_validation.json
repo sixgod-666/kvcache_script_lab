@@ -1,0 +1,20 @@
+{
+  "policy": {
+    "cache": "clear",
+    "on_benchmark_failure": "continue"
+  },
+  "items": [
+    {
+      "name": "C003_compact_p8_c12",
+      "service_config": "configs/service/spark300b_p8.json",
+      "workload_config": "configs/workload/longdoc_64k_1doc_c12.json",
+      "output_dir": "/mnt/DFS_test4/yb_space/xpro/kvcache_script_lab/log/026_framework_restart_validation_20261207/C003_compact_p8_c12"
+    },
+    {
+      "name": "C004_compact_p24_c24",
+      "service_config": "configs/service/spark300b_p24.json",
+      "workload_config": "configs/workload/longdoc_64k_1doc_c24.json",
+      "output_dir": "/mnt/DFS_test4/yb_space/xpro/kvcache_script_lab/log/026_framework_restart_validation_20261207/C004_compact_p24_c24"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "example_multi_pd",
+  "mode": "preview",
+  "model": "spark_300b",
+  "deployment": "models/spark_300b/deployments/example_multi_pd.json",
+  "overlay": "overlays/l4/multi_pd_profile.json"
+}

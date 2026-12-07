@@ -1,0 +1,33 @@
+{
+  "source_sha256": "7f37ac9361ef307641dc18cc191ec4d9776ac315e1974fb50d4384f9168a16c8",
+  "scripts": {
+    "master": {
+      "path": "scripts/master.sh",
+      "sha256": "603501b2d992b5bf5729e8356e1cbe7236f320bc74b8e8a26c56ae898ff94004"
+    },
+    "store": {
+      "path": "scripts/store.sh",
+      "sha256": "8fb3fc0ea521141ed72511635d69f2de9d9592fc5073735eb99bb26215f8ce6d"
+    },
+    "prefill": {
+      "path": "scripts/prefill.sh",
+      "sha256": "32e0e7dfb2603037c5a9e9af55be52099f0e662483fd185cef0b51be71be1ebe"
+    },
+    "decode_2node": {
+      "path": "scripts/decode_2node.sh",
+      "sha256": "ab73b506ee4ca7f896b5dbebe1cf6b50a82d6804a50a338d7881c812d15a9382"
+    },
+    "decode_4node": {
+      "path": "scripts/decode_4node.sh",
+      "sha256": "f1fc027b7333d5edd07c8705a3f06334ef0935c9a0be863d3a4507da4494495b"
+    },
+    "router": {
+      "path": "scripts/router.sh",
+      "sha256": "bdef3e9b25a209cc3c8078809b4ba18e58ad8d0e5b00cc5d8d40712150d95409"
+    }
+  },
+  "reference_run": "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\evidence\\025_source_20261206\\20261206_012109_203-long-doc-qa",
+  "adaptations": [
+    "Default model path changed to actual 025 model mount; baseline script syntax otherwise retained"
+  ]
+}

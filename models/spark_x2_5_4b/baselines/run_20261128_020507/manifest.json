@@ -1,0 +1,75 @@
+{
+  "model": "spark_x2_5_4b",
+  "baseline": "run_20261128_020507",
+  "source_node": "10.113.129.24",
+  "source_run": "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/log/015_4B_rollback_matrix_20261127/20261128_020507_203-long-doc-qa",
+  "status": "archived_original_not_runtime_adapted",
+  "scripts": {
+    "store_10_113_46_14": {
+      "path": "scripts/mooncake_client_10.113.46.14.sh",
+      "sha256": "2745d8be11e0fee76dce0c9b30c2dd1447f54d75aebf176f0d05d08a819816e1",
+      "size": 920
+    },
+    "store_10_113_46_17": {
+      "path": "scripts/mooncake_client_10.113.46.17.sh",
+      "sha256": "295c55d4c98f3aa9864521feddcea4dd108ac5617da02489435b03f2fb6c482c",
+      "size": 920
+    },
+    "master": {
+      "path": "scripts/mooncake_master.sh",
+      "sha256": "c3b12998f85b52488a2d0301adef427e981f3ade1fef89e13907787956255f25",
+      "size": 771
+    },
+    "router": {
+      "path": "scripts/router.sh",
+      "sha256": "4ad005d3a81bfdd6426b4dd7cf270e59354ea5028983e3e408a511e4b65b16a8",
+      "size": 632
+    },
+    "decode_1": {
+      "path": "scripts/sglang_serve_decode_1_10.113.46.17.sh",
+      "sha256": "c6e38efc8cd09b54d6767acc8820bd6bbda4c85ea5ededf2654ea60dcfdb9c5d",
+      "size": 3284
+    },
+    "decode_2": {
+      "path": "scripts/sglang_serve_decode_2_10.113.46.17.sh",
+      "sha256": "4be58d0ccdd34a0a0e4c74206865124e2b9496dc594cf5b191be294921b19f81",
+      "size": 3284
+    },
+    "decode_3": {
+      "path": "scripts/sglang_serve_decode_3_10.113.46.17.sh",
+      "sha256": "7468a23025f3db7c9bd864e2615cbb28c60de8fc8f3ddfb09a52c248a06e57ea",
+      "size": 3284
+    },
+    "decode_4": {
+      "path": "scripts/sglang_serve_decode_4_10.113.46.17.sh",
+      "sha256": "efe681d0d4aecf250b11252057313590ad4876e1284ea74a994ea173a303a8f7",
+      "size": 3284
+    },
+    "prefill_1": {
+      "path": "scripts/sglang_serve_prefill_1_10.113.46.14.sh",
+      "sha256": "f6602aedb2402bc5898a810794053fdbe34f750c91fb98a67bda44ace9faef8a",
+      "size": 3626
+    },
+    "prefill_2": {
+      "path": "scripts/sglang_serve_prefill_2_10.113.46.14.sh",
+      "sha256": "c6367692017ffc663713a07c9f88f76fe8b9f04469b943d884e841093e30fc10",
+      "size": 3626
+    },
+    "prefill_3": {
+      "path": "scripts/sglang_serve_prefill_3_10.113.46.14.sh",
+      "sha256": "a574e9913aa54494702925df3802d32ff669674c233f80fb5880e13916977847",
+      "size": 3626
+    },
+    "prefill_4": {
+      "path": "scripts/sglang_serve_prefill_4_10.113.46.14.sh",
+      "sha256": "6878e2e37c6df572b04ff9d75f5c5be25792a9f8a493d9f80d192cdf81837f52",
+      "size": 3626
+    }
+  },
+  "notes": [
+    "Original historical IPs, background nohup, log names and noTHP/NUMA commands retained unchanged",
+    "4 independent TP2 P and 4 independent TP2 D replicas, not 4-node distributed groups",
+    "Two CPU clients each 180GB; this is not a ready-to-run DFS/L4 baseline",
+    "Environment scripts/wrappers/model dependencies not copied or executed"
+  ]
+}

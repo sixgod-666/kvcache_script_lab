@@ -1,0 +1,234 @@
+{
+  "services": [
+    {
+      "id": "master_0",
+      "phase": "master",
+      "execution": {
+        "host": "192.0.2.10",
+        "container": "300b_1203_yb",
+        "output_mount": "/workspace/test_output"
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\demo_unified_longdoc_v1\\scripts\\master_0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "192.0.2.10",
+          "port": 50156
+        },
+        {
+          "type": "tcp",
+          "host": "192.0.2.10",
+          "port": 9014
+        },
+        {
+          "type": "tcp",
+          "host": "192.0.2.10",
+          "port": 8095
+        }
+      ]
+    },
+    {
+      "id": "store_0",
+      "phase": "store",
+      "execution": {
+        "host": "192.0.2.11",
+        "container": "300b_1203_yb",
+        "output_mount": "/workspace/test_output"
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\demo_unified_longdoc_v1\\scripts\\store_0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "192.0.2.11",
+          "port": 50052
+        },
+        {
+          "type": "tcp",
+          "host": "192.0.2.11",
+          "port": 9300
+        }
+      ]
+    },
+    {
+      "id": "router_0",
+      "phase": "router",
+      "execution": {
+        "host": "192.0.2.12",
+        "container": "300b_1203_yb",
+        "output_mount": "/workspace/test_output"
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\demo_unified_longdoc_v1\\scripts\\router_0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "192.0.2.12",
+          "port": 10016
+        },
+        {
+          "type": "tcp",
+          "host": "192.0.2.12",
+          "port": 10017
+        },
+        {
+          "type": "http",
+          "url": "http://192.0.2.12:10016/v1/models"
+        }
+      ]
+    },
+    {
+      "id": "prefill_p0_rank0",
+      "phase": "model",
+      "execution": {
+        "host": "192.0.2.20",
+        "container": "300b_1203_yb",
+        "output_mount": "/workspace/test_output"
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\demo_unified_longdoc_v1\\scripts\\prefill_p0_rank0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "192.0.2.20",
+          "port": 30123
+        },
+        {
+          "type": "tcp",
+          "host": "192.0.2.20",
+          "port": 8998
+        },
+        {
+          "type": "http",
+          "url": "http://192.0.2.20:30123/v1/models"
+        }
+      ]
+    },
+    {
+      "id": "prefill_p1_rank0",
+      "phase": "model",
+      "execution": {
+        "host": "192.0.2.21",
+        "container": "300b_1203_yb",
+        "output_mount": "/workspace/test_output"
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\demo_unified_longdoc_v1\\scripts\\prefill_p1_rank0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "192.0.2.21",
+          "port": 30123
+        },
+        {
+          "type": "tcp",
+          "host": "192.0.2.21",
+          "port": 8998
+        },
+        {
+          "type": "http",
+          "url": "http://192.0.2.21:30123/v1/models"
+        }
+      ]
+    },
+    {
+      "id": "decode_d0_rank0",
+      "phase": "model",
+      "execution": {
+        "host": "192.0.2.30",
+        "container": "300b_1203_yb",
+        "output_mount": "/workspace/test_output"
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\demo_unified_longdoc_v1\\scripts\\decode_d0_rank0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "192.0.2.30",
+          "port": 30125
+        }
+      ]
+    },
+    {
+      "id": "decode_d0_rank1",
+      "phase": "model",
+      "execution": {
+        "host": "192.0.2.31",
+        "container": "300b_1203_yb",
+        "output_mount": "/workspace/test_output"
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\demo_unified_longdoc_v1\\scripts\\decode_d0_rank1.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "192.0.2.31",
+          "port": 30125
+        }
+      ]
+    }
+  ],
+  "benchmark": {
+    "argv": [
+      "python3",
+      "/workspace/tools/long_doc_qa.py",
+      "--base-url",
+      "http://192.0.2.12:10016/v1",
+      "--model",
+      "spark",
+      "--json-output",
+      "--document-length",
+      "65536",
+      "--num-documents",
+      "150",
+      "--output-len",
+      "1",
+      "--max-inflight-requests",
+      "12",
+      "--repeat-count",
+      "1",
+      "--repeat-mode",
+      "tile",
+      "--hit-miss-ratio",
+      "0.99",
+      "--page-size",
+      "64",
+      "--text-source",
+      "random",
+      "--tokenizer",
+      "/model/REPLACE_WITH_ACTUAL_MODEL",
+      "--token-seed",
+      "1",
+      "--ignore-eos"
+    ],
+    "execution": {
+      "host": "192.0.2.20",
+      "container": "300b_1203_yb",
+      "python": "python3",
+      "tool_path": "/workspace/tools/long_doc_qa.py",
+      "tool_sha256": "9a7844bade54774886adc5da27d3ede53b2d3bd8d6af2ae37ab741bbdb25a089",
+      "output_mount": "/workspace/test_output"
+    },
+    "timeout_seconds": 7200,
+    "base_url": "http://192.0.2.12:10016/v1"
+  },
+  "lifecycle": {
+    "cleanup_owned": false,
+    "readiness_timeout_seconds": 600
+  }
+}

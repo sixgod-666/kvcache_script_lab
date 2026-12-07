@@ -1,0 +1,21 @@
+{
+  "id": "pd_cp8ep8_dp16ep16",
+  "model": "spark_300b",
+  "kind": "pd",
+  "baseline_manifest": "models/spark_300b/baselines/cookbook_20261121/manifest.json",
+  "scripts": {
+    "master": "master",
+    "store": "store",
+    "prefill": "prefill",
+    "decode": "decode_2node",
+    "router": "router"
+  },
+  "instances": {
+    "master": 1,
+    "store": 1,
+    "prefill": 1,
+    "decode": 2,
+    "router": 1
+  },
+  "note": "Logical topology only; actual node/container mapping unresolved. Store count is baseline block selection, not validated deployment."
+}

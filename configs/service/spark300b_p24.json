@@ -1,0 +1,122 @@
+{
+  "model": "spark_300b",
+  "baseline": "025_reference_20261206",
+  "overlay": "overlays/l4/025_reference_profile.json",
+  "deployment": {
+    "id": "025_two_item_validation",
+    "model": "spark_300b",
+    "kind": "pd",
+    "example_only": true,
+    "baseline_manifest": "models/spark_300b/baselines/025_reference_20261206/manifest.json",
+    "master": {
+      "host": "10.113.129.24",
+      "service_ip": "10.113.129.24",
+      "port": 50156,
+      "metrics_port": 9014,
+      "metadata_port": 8095
+    },
+    "store": {
+      "host": "10.113.129.24",
+      "service_ip": "10.113.129.24",
+      "port": 50052,
+      "http_port": 9300
+    },
+    "router": {
+      "host": "10.113.129.24",
+      "service_ip": "10.113.129.24",
+      "port": 10016,
+      "metrics_port": 10017
+    },
+    "groups": [
+      {
+        "id": "p0",
+        "role": "prefill",
+        "baseline_script": "prefill",
+        "device_env": "HIP_VISIBLE_DEVICES",
+        "dist_port": 5118,
+        "members": [
+          {
+            "host": "10.113.129.24",
+            "service_ip": "10.113.129.24",
+            "port": 30123,
+            "rank": 0,
+            "device_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "bootstrap_port": 8998
+          }
+        ],
+        "overrides": {
+          "cli": {
+            "max-running-requests": "24"
+          }
+        }
+      },
+      {
+        "id": "d0",
+        "role": "decode",
+        "baseline_script": "decode_2node",
+        "device_env": "HIP_VISIBLE_DEVICES",
+        "dist_port": 5118,
+        "members": [
+          {
+            "host": "10.113.129.25",
+            "service_ip": "10.113.129.25",
+            "port": 30125,
+            "rank": 0,
+            "device_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "host": "10.113.129.26",
+            "service_ip": "10.113.129.26",
+            "port": 30125,
+            "rank": 1,
+            "device_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ]
+      }
+    ],
+    "default_container": "300b_1203_yb"
+  },
+  "defaults": {
+    "prefill": {
+      "env": {
+        "IB_DEVICES": "shca_0,shca_1,shca_2,shca_3"
+      }
+    },
+    "decode": {
+      "cli": {
+        "enable-cache-report": true
+      }
+    }
+  },
+  "lifecycle": {
+    "cleanup_owned": false,
+    "readiness_timeout_seconds": 600
+  }
+}

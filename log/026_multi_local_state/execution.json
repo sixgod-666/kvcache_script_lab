@@ -1,0 +1,176 @@
+{
+  "status": "prepared",
+  "policy": {
+    "on_benchmark_failure": "continue"
+  },
+  "items": [
+    {
+      "name": "p8_clear_two_benchmarks",
+      "output_dir": "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_multi_local_preview\\p8_clear_two_benchmarks",
+      "status": "prepared",
+      "references": {
+        "service_config": "configs/service/spark300b_p8.json",
+        "service_sha256": "d57ca4d231c17025c08dff28344018f98eb82dc38f3121217290d49d4bce4fb6",
+        "benchmarks": [
+          {
+            "name": "c12",
+            "workload_config": "configs/workload/longdoc_64k_1doc_c12.json",
+            "test": {
+              "type": "long_doc_qa",
+              "execution": {
+                "host": "10.113.129.24",
+                "container": "300b_1203_yb",
+                "python": "python3",
+                "tool_path": "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/tools/lmcache_benchmarks/long_doc_qa/long_doc_qa.py",
+                "tool_sha256": "9a7844bade54774886adc5da27d3ede53b2d3bd8d6af2ae37ab741bbdb25a089",
+                "output_mount": "/mnt/DFS_test4/yb_space/xpro/kvcache_script_lab/log/026_framework_restart_validation_20261207/C003_compact_p8_c12"
+              },
+              "target": {
+                "endpoint_from": "router",
+                "model": "spark"
+              },
+              "parameters": {
+                "document_length": 65536,
+                "num_documents": 1,
+                "output_len": 1,
+                "max_inflight_requests": 12,
+                "repeat_count": 1,
+                "repeat_mode": "tile",
+                "hit_miss_ratio": "0.99",
+                "page_size": 64,
+                "text_source": "random",
+                "tokenizer": "/ai_data/models/300b_fast_main_w4a8_flexsmooth_ssz_dspark_w8a8_ssz_20261029_packed",
+                "token_seed": 1,
+                "ignore_eos": true,
+                "flush_after_warmup": false
+              },
+              "timeout_seconds": 7200
+            },
+            "workload_sha256": "5e3d96db7fd7a002f5e06de60f3329d9ef63448bdb0b8d70fc7558456176e8aa"
+          },
+          {
+            "name": "c24",
+            "workload_config": "configs/workload/longdoc_64k_1doc_c24.json",
+            "test": {
+              "type": "long_doc_qa",
+              "execution": {
+                "host": "10.113.129.24",
+                "container": "300b_1203_yb",
+                "python": "python3",
+                "tool_path": "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/tools/lmcache_benchmarks/long_doc_qa/long_doc_qa.py",
+                "tool_sha256": "9a7844bade54774886adc5da27d3ede53b2d3bd8d6af2ae37ab741bbdb25a089",
+                "output_mount": "/mnt/DFS_test4/yb_space/xpro/kvcache_script_lab/log/026_framework_restart_validation_20261207/C004_compact_p24_c24"
+              },
+              "target": {
+                "endpoint_from": "router",
+                "model": "spark"
+              },
+              "parameters": {
+                "document_length": 65536,
+                "num_documents": 1,
+                "output_len": 1,
+                "max_inflight_requests": 24,
+                "repeat_count": 1,
+                "repeat_mode": "tile",
+                "hit_miss_ratio": "0.99",
+                "page_size": 64,
+                "text_source": "random",
+                "tokenizer": "/ai_data/models/300b_fast_main_w4a8_flexsmooth_ssz_dspark_w8a8_ssz_20261029_packed",
+                "token_seed": 1,
+                "ignore_eos": true,
+                "flush_after_warmup": false
+              },
+              "timeout_seconds": 7200
+            },
+            "workload_sha256": "5648583ba110b180bb2c866491b9b4dbb4f861c7f9d9f6ff1d90e2394e89c154"
+          }
+        ]
+      },
+      "cache": "clear"
+    },
+    {
+      "name": "p24_preserve_two_benchmarks",
+      "output_dir": "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_multi_local_preview\\p24_preserve_two_benchmarks",
+      "status": "prepared",
+      "references": {
+        "service_config": "configs/service/spark300b_p24.json",
+        "service_sha256": "dfe65dfc440a297c7a62002c3acb4ecabd2f0e46d7f5b7f7a1cf31d507f45073",
+        "benchmarks": [
+          {
+            "name": "c12",
+            "workload_config": "configs/workload/longdoc_64k_1doc_c12.json",
+            "test": {
+              "type": "long_doc_qa",
+              "execution": {
+                "host": "10.113.129.24",
+                "container": "300b_1203_yb",
+                "python": "python3",
+                "tool_path": "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/tools/lmcache_benchmarks/long_doc_qa/long_doc_qa.py",
+                "tool_sha256": "9a7844bade54774886adc5da27d3ede53b2d3bd8d6af2ae37ab741bbdb25a089",
+                "output_mount": "/mnt/DFS_test4/yb_space/xpro/kvcache_script_lab/log/026_framework_restart_validation_20261207/C003_compact_p8_c12"
+              },
+              "target": {
+                "endpoint_from": "router",
+                "model": "spark"
+              },
+              "parameters": {
+                "document_length": 65536,
+                "num_documents": 1,
+                "output_len": 1,
+                "max_inflight_requests": 12,
+                "repeat_count": 1,
+                "repeat_mode": "tile",
+                "hit_miss_ratio": "0.99",
+                "page_size": 64,
+                "text_source": "random",
+                "tokenizer": "/ai_data/models/300b_fast_main_w4a8_flexsmooth_ssz_dspark_w8a8_ssz_20261029_packed",
+                "token_seed": 1,
+                "ignore_eos": true,
+                "flush_after_warmup": false
+              },
+              "timeout_seconds": 7200
+            },
+            "workload_sha256": "5e3d96db7fd7a002f5e06de60f3329d9ef63448bdb0b8d70fc7558456176e8aa"
+          },
+          {
+            "name": "c24",
+            "workload_config": "configs/workload/longdoc_64k_1doc_c24.json",
+            "test": {
+              "type": "long_doc_qa",
+              "execution": {
+                "host": "10.113.129.24",
+                "container": "300b_1203_yb",
+                "python": "python3",
+                "tool_path": "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/tools/lmcache_benchmarks/long_doc_qa/long_doc_qa.py",
+                "tool_sha256": "9a7844bade54774886adc5da27d3ede53b2d3bd8d6af2ae37ab741bbdb25a089",
+                "output_mount": "/mnt/DFS_test4/yb_space/xpro/kvcache_script_lab/log/026_framework_restart_validation_20261207/C004_compact_p24_c24"
+              },
+              "target": {
+                "endpoint_from": "router",
+                "model": "spark"
+              },
+              "parameters": {
+                "document_length": 65536,
+                "num_documents": 1,
+                "output_len": 1,
+                "max_inflight_requests": 24,
+                "repeat_count": 1,
+                "repeat_mode": "tile",
+                "hit_miss_ratio": "0.99",
+                "page_size": 64,
+                "text_source": "random",
+                "tokenizer": "/ai_data/models/300b_fast_main_w4a8_flexsmooth_ssz_dspark_w8a8_ssz_20261029_packed",
+                "token_seed": 1,
+                "ignore_eos": true,
+                "flush_after_warmup": false
+              },
+              "timeout_seconds": 7200
+            },
+            "workload_sha256": "5648583ba110b180bb2c866491b9b4dbb4f861c7f9d9f6ff1d90e2394e89c154"
+          }
+        ]
+      },
+      "cache": "preserve"
+    }
+  ]
+}

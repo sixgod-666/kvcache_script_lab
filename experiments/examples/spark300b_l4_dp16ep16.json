@@ -1,0 +1,7 @@
+{
+  "id": "spark300b_l4_dp16ep16",
+  "mode": "preview",
+  "model": "spark_300b",
+  "deployment": "models/spark_300b/deployments/pd_cp8ep8_dp16ep16.json",
+  "overlay": "overlays/l4/profile.json"
+}

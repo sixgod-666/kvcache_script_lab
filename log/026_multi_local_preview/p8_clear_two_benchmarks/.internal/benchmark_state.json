@@ -1,0 +1,15 @@
+{
+  "status": "prepared",
+  "benchmarks": [
+    {
+      "name": "c12",
+      "directory": "01_c12",
+      "status": "not_run"
+    },
+    {
+      "name": "c24",
+      "directory": "02_c24",
+      "status": "not_run"
+    }
+  ]
+}

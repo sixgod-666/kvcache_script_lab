@@ -1,0 +1,33 @@
+--- baseline/decode_2node
++++ templates/decode_2node
+@@ -10,6 +10,8 @@
+ 
+ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ cd "$SCRIPT_DIR"
++source "${KVCACHE_INSTANCE_ENV:?instance env required}"
++
+ SGLANG_DEPLOY_ROLE=decode
+ 
+ # ============================ 2. 节点 / 端口 ============================
+@@ -99,6 +101,7 @@
+ 
+ # ============================ 9. 启动参数 ============================
+ # 参数顺序及容量值沿用原脚本，改为数组以保持每个参数的边界。
++source "${KVCACHE_INSTANCE_ENV:?instance env required}"
+ SERVER_ARGS=(
+   # ---- P/D 分离 / 传输 / 回退 ----
+   --disaggregation-mode decode
+@@ -197,5 +200,13 @@
+ exec > >(tee -a "${SERVE_LOG}") 2>&1
+ echo "[INFO] role=${SGLANG_DEPLOY_ROLE} rank=${NODE_RANK}/${NNODES} local_ip=${LOCAL_IP} log=${SERVE_LOG}"
+ echo "[INFO] DeepEP dispatch=${SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK} ROCSHMEM_HEAP_SIZE=${ROCSHMEM_HEAP_SIZE}"
++# Apply literal CLI changes; auxiliary failure must stop before service launch.
++_patch_file=$(mktemp)
++if ! python3 -I "$KVCACHE_PACKAGE_ROOT/runtime/argv_patch.py" "$KVCACHE_INSTANCE_PARAMS" -- "${SERVER_ARGS[@]}" > "$_patch_file"; then
++  rm -f "$_patch_file"
++  exit 2
++fi
++mapfile -d '' -t SERVER_ARGS < "$_patch_file"
++rm -f "$_patch_file"
+ exec python3 -m sglang.launch_server "${SERVER_ARGS[@]}"
+ 

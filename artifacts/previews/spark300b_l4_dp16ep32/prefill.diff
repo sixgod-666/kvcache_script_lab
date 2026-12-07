@@ -1,0 +1,61 @@
+--- baseline/prefill.sh
++++ generated/prefill.sh
+@@ -31,7 +31,7 @@
+ export DRAFT_MODEL_PATH="${DRAFT_MODEL_PATH:-${MODEL_PATH}/draft}"
+ readonly MODEL_PATH CHAT_TEMPLATE
+ export ROCSHMEM_TOPO_FILE_FORCE="${ROCSHMEM_TOPO_FILE_FORCE:-/root/topo.config}"
+-export MOONCAKE_MASTER_METRICS_PORT="${MOONCAKE_MASTER_METRICS_PORT:-9014}"
++export MOONCAKE_MASTER_METRICS_PORT=9014
+ 
+ # ============================ 4. 日志 / 缓存目录 ============================
+ export RUN_ID="${RUN_ID:-$(date +%Y%m%d_%H%M%S)}"
+@@ -81,7 +81,7 @@
+ export SGLANG_RC2_P_CONTROL_TENSOR_REUSE=1
+ export SGLANG_RC2_P_IDLE_HEAP_TRIM=1
+ # 可选：L3 每个 key 对应的token数
+-export SGLANG_HICACHE_DIRECT_STORAGE_PAGE_SIZE=64
++export SGLANG_HICACHE_DIRECT_STORAGE_PAGE_SIZE=128
+ 
+ # ============================ 7. Mooncake / PD 传输 ============================
+ export MOONCAKE_MASTER="${MOONCAKE_MASTER:-12.6.14.31:50156}"
+@@ -100,6 +100,28 @@
+ 
+ # ============================ 9. 启动参数 ============================
+ # 参数顺序及容量值沿用原脚本，改为数组以保持每个参数的边界。
++# ==================== L4/DFS专属参数 ====================
++export MOONCAKE_ENABLE_DFS=1
++export MOONCAKE_DFS_FS_ADAPTER=posix
++export MOONCAKE_DFS_ROOT_DIR=__DFS_CACHE_ROOT__
++export MOONCAKE_DFS_ALLOCATOR_TYPE=bucket
++export MOONCAKE_DFS_BUCKET_CAPACITY=4294967296
++export MOONCAKE_ENABLE_SSD_OFFLOAD=1
++export MOONCAKE_OFFLOAD_STORAGE_BACKEND_DESCRIPTOR=distributed_storage_backend
++export MOONCAKE_OFFLOAD_FILE_STORAGE_PATH=__DFS_CACHE_ROOT__
++export MOONCAKE_DFS_BATCH_READ_THREADS=32
++export SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT=60
++export MOONCAKE_DFS_FORCE_ONE_REPLICA=True
++export MOONCAKE_DFS_BATCH_READ_MERGE_ENABLED=1
++export MC_STORE_MEMCPY=1
++export MOONCAKE_OFFLOAD_LOCAL_BUFFER_SIZE_BYTES=1048576
++export SGLANG_TIMEOUT_KEEP_ALIVE=75
++export SGLANG_MOONCAKE_SESSION_REFRESH_AGE_S=5
++export SGLANG_MOONCAKE_LOCAL_BUFFER_SIZE=1073741824
++export MC_DISABLE_HIP=1
++export MC_STORE_DFS_READ_TRACE=1
++export SGLANG_MOONCAKE_ENABLE_PREFETCH_BATCHING=1
++# ==================== L4/DFS环境结束 ====================
+ SERVER_ARGS=(
+   # ---- P/D 分离 / 传输 / 缓存层拆分 ----
+   --disaggregation-mode prefill
+@@ -179,6 +201,11 @@
+ 
+   # ---- 指标 ----
+   --enable-metrics
++  # L4/DFS CLI
++  --mooncake-enable-page-wise-load
++  --mooncake-enable-waiting-queue-dfs-prefetch
++  --mooncake-waiting-queue-dfs-prefetch-workers=4
++  --mooncake-waiting-queue-dfs-prefetch-max-requests=12
+ )
+ 
+ # ============================ 10. 日志准备 / 启动 ============================

@@ -1,0 +1,160 @@
+{
+  "status": "PREVIEW_NOT_DEPLOYMENT_VALIDATED",
+  "deployment": "example_multi_pd",
+  "source_sha256": "7f37ac9361ef307641dc18cc191ec4d9776ac315e1974fb50d4384f9168a16c8",
+  "warnings": [
+    "Example IP/device configuration is not a verified live environment",
+    "DFS root unresolved; package compatibility and storage attachment not verified",
+    "HIP/ROCR visibility and container device mapping require on-site validation",
+    "Router repeated backend flags require runtime-version validation",
+    "Keep scripts/ and log/ sibling layout when distributing; no services executed"
+  ],
+  "files": {
+    "master_0": {
+      "source_script": "master",
+      "target": {
+        "host": "192.0.2.10",
+        "service_ip": "192.0.2.10",
+        "port": 50156,
+        "metrics_port": 9014,
+        "metadata_port": 8095,
+        "container": "300b_1203_yb"
+      },
+      "sha256": "1301ddae23fa3ccfca176f7e3a7f81574369b9c6b00f9e9b6e2168b4d0e8c325"
+    },
+    "store_0": {
+      "source_script": "store",
+      "target": {
+        "host": "192.0.2.11",
+        "service_ip": "192.0.2.11",
+        "port": 50052,
+        "http_port": 9300,
+        "container": "300b_1203_yb"
+      },
+      "sha256": "a6d6de067cd054f2b83c4d20f1405cb42325c3f3a89bc5a19fc7b6c1d709519b"
+    },
+    "router_0": {
+      "source_script": "router",
+      "target": {
+        "host": "192.0.2.12",
+        "service_ip": "192.0.2.12",
+        "port": 10016,
+        "metrics_port": 10017,
+        "container": "300b_1203_yb"
+      },
+      "sha256": "89a49794c47be1175cd581cbc3e4b8d6f3e9cd707fce91da247fd378cd10b5c1"
+    },
+    "prefill_p0_rank0": {
+      "source_script": "prefill",
+      "target": {
+        "host": "192.0.2.20",
+        "service_ip": "192.0.2.20",
+        "port": 30123,
+        "rank": 0,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "bootstrap_port": 8998,
+        "container": "300b_1203_yb"
+      },
+      "sha256": "647164ccf225023d300985719dda1945a59327b2a5368c17d9572a396f73570a"
+    },
+    "prefill_p1_rank0": {
+      "source_script": "prefill",
+      "target": {
+        "host": "192.0.2.21",
+        "service_ip": "192.0.2.21",
+        "port": 30123,
+        "rank": 0,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "bootstrap_port": 8998,
+        "container": "300b_1203_yb"
+      },
+      "sha256": "6d679dec3352102b46887335088b8a6f4a8b830007e60707ab9afbf69dbf335c"
+    },
+    "decode_d0_rank0": {
+      "source_script": "decode_2node",
+      "target": {
+        "host": "192.0.2.30",
+        "service_ip": "192.0.2.30",
+        "port": 30125,
+        "rank": 0,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "container": "300b_1203_yb"
+      },
+      "sha256": "739dd5052ce682106e8d5f9404cfac06a3b02712a8385f2d8cae1f98717f78bc"
+    },
+    "decode_d0_rank1": {
+      "source_script": "decode_2node",
+      "target": {
+        "host": "192.0.2.31",
+        "service_ip": "192.0.2.31",
+        "port": 30125,
+        "rank": 1,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "container": "300b_1203_yb"
+      },
+      "sha256": "9ff858cc54e5dde5aa6844d25563f7dad9d4cb6744e5b1c0175ee9b6acaa8073"
+    }
+  },
+  "effective_overrides": {
+    "prefill_p0_rank0": {
+      "sources": [
+        "roles/prefill",
+        "groups/p0"
+      ],
+      "env": {
+        "SGLANG_HICACHE_DIRECT_STORAGE_PAGE_SIZE": "128"
+      },
+      "cli": {
+        "max-running-requests": "8"
+      }
+    },
+    "prefill_p1_rank0": {
+      "sources": [
+        "roles/prefill",
+        "groups/p1"
+      ],
+      "env": {
+        "SGLANG_HICACHE_DIRECT_STORAGE_PAGE_SIZE": "128"
+      },
+      "cli": {
+        "max-running-requests": "12"
+      }
+    }
+  }
+}

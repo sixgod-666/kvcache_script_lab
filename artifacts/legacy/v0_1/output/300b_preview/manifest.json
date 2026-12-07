@@ -1,0 +1,47 @@
+{
+  "adapter": "spark300b-cookbook-v1",
+  "source_sha256": "7f37ac9361ef307641dc18cc191ec4d9776ac315e1974fb50d4384f9168a16c8",
+  "l4_source_sha256": "e4d148898e763b22591fa4dcdf59dd93a8309a7bc1e554d1ba7d5fc6c65cee99",
+  "status": "PREVIEW_NOT_DEPLOYMENT_VALIDATED",
+  "warnings": [
+    "DFS root is unresolved",
+    "Master/Store require external LOG_DIR",
+    "Router addresses differ from baseline P/D addresses",
+    "Choose ONE decode topology; both alternatives are included for review",
+    "MOONCAKE_EXT_DIR temporary package path intentionally excluded",
+    "Runtime package CLI compatibility and optional metrics not verified",
+    "No services launched, no cache cleanup performed"
+  ],
+  "files": {
+    "master": {
+      "baseline_sha256": "603501b2d992b5bf5729e8356e1cbe7236f320bc74b8e8a26c56ae898ff94004",
+      "generated_sha256": "617df330ea5b6340994eeee4b62322586184e731453cb1f0c087afc89b957cf4",
+      "changed": true
+    },
+    "store": {
+      "baseline_sha256": "8fb3fc0ea521141ed72511635d69f2de9d9592fc5073735eb99bb26215f8ce6d",
+      "generated_sha256": "93ac20912e1712c7c815ffa2e300b38008922a132ec2dbef69ea510b93e8abba",
+      "changed": true
+    },
+    "prefill": {
+      "baseline_sha256": "5b94284453b86438daac89b62f023524b2be31930a0b2203326275669c1715d3",
+      "generated_sha256": "ae9d9872003aa01f9f008e7df2df0dfff58bb357ff2b9f2909fbe9aea33e35ee",
+      "changed": true
+    },
+    "decode_2node": {
+      "baseline_sha256": "02e6bf244b379e54fc47bd51ce4e43ee8be2ac09d0e1309e92be09929595b17a",
+      "generated_sha256": "02e6bf244b379e54fc47bd51ce4e43ee8be2ac09d0e1309e92be09929595b17a",
+      "changed": false
+    },
+    "decode_4node": {
+      "baseline_sha256": "d75bf2ffd2259d4f3ce647afa4b31603ff5ea374a173dd62910c9efa8958e463",
+      "generated_sha256": "d75bf2ffd2259d4f3ce647afa4b31603ff5ea374a173dd62910c9efa8958e463",
+      "changed": false
+    },
+    "router": {
+      "baseline_sha256": "bdef3e9b25a209cc3c8078809b4ba18e58ad8d0e5b00cc5d8d40712150d95409",
+      "generated_sha256": "bdef3e9b25a209cc3c8078809b4ba18e58ad8d0e5b00cc5d8d40712150d95409",
+      "changed": false
+    }
+  }
+}

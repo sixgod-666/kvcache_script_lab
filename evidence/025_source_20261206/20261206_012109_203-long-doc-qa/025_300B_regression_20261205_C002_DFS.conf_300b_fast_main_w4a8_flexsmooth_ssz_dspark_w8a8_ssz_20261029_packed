@@ -1,0 +1,710 @@
+# Current regression C002: user-confirmed container = 300b_1203_yb.
+# Pass --docker-name 300b_1203_yb to the case runner / docker_name to script generation.
+# Historical comments below are provenance, not current version/topology verification.
+# Experiment label: hy优化预取按batch进行; SGLang also changed, exact version pending verification.
+# C026: C024 executed configuration unchanged; target Mooncake ba44ad; NOT QUEUED/STARTED.
+# C024: C018 executed parameter baseline; target Mooncake9c300c, installed version not yet verified. NOT STARTED.
+# C018: repeat C017 parameter set; target container300b_1203_yb; package version to verify; NOT QUEUED.
+# C017: C012 service/bench conditions; current installed Mooncake fe0e90, not old837bfc.
+# C012 final: P24/client24, prefetch workers4/max12.
+# C011: C010 service parameters unchanged; bench client concurrency corrected to24. NOT STARTED.
+# C010: C009 executed snapshot, prefetch max12->24 only.
+# C009: C008 baseline, prefetch max24->12; P24/client8.
+# C007 FINAL: C045 DFS baseline plus C006 P4/D10 env overrides; target container300b_1203_yb. NOT STARTED.
+# C045 versus C044: user-installed SGLang gaad586f0a; all service parameters unchanged.
+# C044 user-installed Mooncake ge1fd8e; C011 service parameters unchanged.
+# C011 derives C010; effective1GiB x4096=4TiB; ready16. Older comments below are historical.
+# C010 derives C009; effective512MiB x4096=2TiB; ready16; historical comments below not authoritative.
+# C009 derives C007; effective256MiB x4096=1TiB; ready16; historical comments below not authoritative.
+# C007 derives from C006: poll400->0, workers1->4; max requests remains12.
+# Effective bucket 4GiB x4096=16TiB; original historical comments below may be stale.
+# Local preparation only; no server directories created, no deployment or restart performed.
+# Source of DFS parameters: docs/deployment-guide/Xmodel-300B-non1M.md, section 3.2.
+# Approved: master/router/P=.14; D=.16(rank0)/.17(rank1); only client=.14, 180GB by default.
+# DFS root: /mnt/DFS_test4/yb_space/dfs_300B_14 (the suffix 14 is intentional, supplied by the user).
+# Before launch verify the intended common filesystem/namespace at this path on all participating nodes.
+# STORE_GLOBAL_SEGMENT_SIZE retains the source shell override semantics; check generated effective capacity.
+# Bucket 4294967296 bytes x 5120 = 20TiB; limits/watermarks are inherited from the RTD, not newly tuned.
+# Both P/D enable-cache-report=true are inherited from the RTD; not yet runtime-validated here.
+
+# Spark-300B DFS 1110rc2; P .14, one two-node distributed D .16(rank0)/.17(rank1).
+# Source: .local/docs-assets/<SOURCE_COOKBOOK>.md, 20261110 Master/Store/common/P CP8EP8/D DP16EP16/Router.
+# Original comments are retained below, including historical 1M labels; this is NOT the four-node DP16EP32 recipe.
+# Installation pending: image, model/template mounts, dependencies and ib0 on .14/.16/.17 are NOT yet verified.
+# Source master/store expect LOG_DIR from caller; framework redirects nohup output into its own log directory.
+# Source P explicitly sources /root/env-dspark.sh before role overrides; D relies on image BASH_ENV.
+# The source master/store RUN_TS log names are framework-managed rather than preserved.
+
+# Framework adaptation: log destinations and nohup lifecycle are framework-managed.
+# 原注释按对应参数归位；标注INI不适用的内容仅用于源脚本追溯。
+
+[common]
+p_ip = 10.113.129.24
+d0_ip = 10.113.129.25
+d1_ip = 10.113.129.26
+model_path = /ai_data/models/300b_fast_main_w4a8_flexsmooth_ssz_dspark_w8a8_ssz_20261029_packed
+chat_template = ${common:model_path}/Spark-ChatTemplate_1024_infer.jinja
+draft_model_path = ${common:model_path}/draft
+ib_devices = shca_0,shca_1,shca_2,shca_3
+master_port = 50156
+metadata_port = 8095
+bootstrap_port = 8998
+prefill_port = 30123
+decode_port = 30125
+
+[pd_disagg]
+prefill_nodes = ${common:p_ip}
+decode_nodes = ${common:d0_ip},${common:d1_ip}
+mooncake_clients = ${common:p_ip}
+router_ip = ${common:p_ip}
+
+[mooncake_master_global]
+MOONCAKE_DFS_BUCKET_CAPACITY = 4294967296
+MOONCAKE_DFS_MAX_BUCKET_COUNT = 4096
+MOONCAKE_DFS_READY_BUCKET_COUNT = 4
+MOONCAKE_EXT_DIR=/guofy/packages/1203/mooncake/1227so/private/dist/
+env_format = shell
+
+# [原脚本说明 / INI不适用] shebang属于源Bash文件；本配置不作为Bash执行。
+#!/usr/bin/env bash
+NODE_IP = ${common:p_ip}
+MASTER_BIND_HOST = ${common:p_ip}
+MASTER_PORT = ${MASTER_PORT:-50156}
+MASTER_METRICS_PORT = ${MASTER_METRICS_PORT:-9014}
+METADATA_BIND_HOST = ${common:p_ip}
+METADATA_PORT = ${METADATA_PORT:-8095}
+CLIENT_TTL = ${CLIENT_TTL:-60}
+# [原脚本日志行为不适用] 原LOG_DIR依赖调用者且通过tee输出；RUN_TS保留，但框架实际日志名另行生成。
+RUN_TS = ${RUN_TS:-$(date +%Y%m%d_%H%M%S)}
+
+#DFS配置
+MOONCAKE_ENABLE_DFS=1
+MOONCAKE_DFS_FS_ADAPTER=posix
+MOONCAKE_DFS_ROOT_DIR=/mnt/DFS_test4/yb_space/dfs_300B_14
+
+MOONCAKE_DFS_ALLOCATOR_TYPE=bucket
+MOONCAKE_DFS_EVICTION_HIGH_WATERMARK=0.80
+MOONCAKE_DFS_EVICTION_LOW_WATERMARK=0.60
+MOONCAKE_DFS_EVICTION_CHECK_INTERVAL=2
+MOONCAKE_DFS_DEFERRED_FREE_SECONDS=10
+
+MOONCAKE_OFFLOAD_DFS_HEARTBEAT_INTERVAL_SECONDS=30
+
+[mooncake_master]
+eviction_high_watermark_ratio = 0.8
+rpc_address = "$MASTER_BIND_HOST"
+rpc_port = "$MASTER_PORT"
+metrics_port = "$MASTER_METRICS_PORT"
+enable_http_metadata_server = real_true
+http_metadata_server_host = "$METADATA_BIND_HOST"
+http_metadata_server_port = "$METADATA_PORT"
+enable_metadata_cleanup_on_timeout = real_true
+client_ttl = "$CLIENT_TTL"
+logtostderr = real_true
+minloglevel = 0
+default_kv_lease_ttl=30000
+enable_offload=true
+
+[mooncake_client_global]
+MOONCAKE_OFFLOAD_FILE_STORAGE_PATH = /mnt/DFS_test4/yb_space/dfs_300B_14
+MOONCAKE_ENABLE_DFS = 1
+MOONCAKE_DFS_FS_ADAPTER = posix
+MOONCAKE_DFS_ROOT_DIR = /mnt/DFS_test4/yb_space/dfs_300B_14
+MOONCAKE_DFS_ALLOCATOR_TYPE = bucket
+MOONCAKE_OFFLOAD_ENABLED = True
+MOONCAKE_OFFLOAD_STORAGE_BACKEND_DESCRIPTOR = distributed_storage_backend
+MOONCAKE_OFFLOAD_LOCAL_BUFFER_SIZE_BYTES = 1048576
+MC_STORE_DFS_UNIFIED_BUFFER_SIZE_BYTES = 0
+MC_DISABLE_HIP = 1
+MOONCAKE_EXT_DIR = /guofy/packages/1203/mooncake/1227so/private/dist/
+MOONCAKE_DFS_BUCKET_CAPACITY = 4294967296
+env_format = shell
+
+# [原脚本说明 / INI不适用] shebang属于源Bash文件；本配置不作为Bash执行。
+#!/usr/bin/env bash
+NODE_IP = ${common:p_ip}
+MASTER_HOST = ${common:p_ip}
+MASTER_PORT = ${MASTER_PORT:-50156}
+METADATA_PORT = ${METADATA_PORT:-8095}
+STORE_BIND_HOST = ${common:p_ip}
+STORE_PORT = ${STORE_PORT:-50052}
+STORE_HTTP_PORT = ${STORE_HTTP_PORT:-9300}
+# 容量大小,根据节点实际容量大小设置
+STORE_GLOBAL_SEGMENT_SIZE = 50GB
+MOONCAKE_PROTOCOL = ${MOONCAKE_PROTOCOL:-rdma}
+RDMA_DEVICES = ${RDMA_DEVICES:-shca_0,shca_1,shca_2,shca_3}
+MC_ALLOWED_IBV_DEVICES = ${MC_ALLOWED_IBV_DEVICES:-$RDMA_DEVICES}
+MC_ENABLE_DEST_DEVICE_AFFINITY = ${MC_ENABLE_DEST_DEVICE_AFFINITY:-1}
+MC_IB_GID_INDEX = ${MC_IB_GID_INDEX:-0}
+MC_IB_PCI_RELAXED_ORDERING = ${MC_IB_PCI_RELAXED_ORDERING:-0}
+MC_CUSTOM_TOPO_JSON = /root/topo-custom.json
+MC_MS_AUTO_DISC = 1
+unset_envs = MC_FORCE_TCP,LD_PRELOAD
+# [原脚本日志行为不适用] 原LOG_DIR依赖调用者且通过tee输出；RUN_TS保留，但框架实际日志名另行生成。
+RUN_TS = ${RUN_TS:-$(date +%Y%m%d_%H%M%S)}
+
+#DFS
+
+[mooncake_client]
+host = "$STORE_BIND_HOST"
+port = "$STORE_PORT"
+master_server_address = "$MASTER_HOST:$MASTER_PORT"
+metadata_server = "http://$MASTER_HOST:$METADATA_PORT/metadata"
+protocol = "$MOONCAKE_PROTOCOL"
+device_names = "$RDMA_DEVICES"
+global_segment_size = "$STORE_GLOBAL_SEGMENT_SIZE"
+enable_http_server = real_true
+http_port = "$STORE_HTTP_PORT"
+enable_offload=true
+
+[global_prefill_common]
+MC_DISABLE_HIP = 1
+MOONCAKE_EXT_DIR = /guofy/packages/1203/mooncake/1227so/private/dist/
+MOONCAKE_DFS_BUCKET_CAPACITY = 4294967296
+MC_STORE_DFS_READ_TRACE = 1
+env_format = shell
+# 公共调优仍来自镜像 /root/env-dspark.sh
+# [原脚本说明 / INI不适用] 下方shellcheck指令仅用于源Bash脚本静态检查，不是INI指令。
+# ============================ 1. 公共调优层（镜像内） ============================
+# shellcheck disable=SC1090
+# ============================ 10. 日志准备 / 启动 ============================
+# [框架适配] export完成后创建LOG_DIR和TRITON_CACHE_DIR；此处只是目录准备，不执行原脚本exec/tee。
+prepare_dirs = ${LOG_DIR},${TRITON_CACHE_DIR}
+# 2026-10-23 P/D 公共优化配置：
+# - 混合量化：主模型 routed MoE 为 W4A8，dense/shared/draft 为 W8A8。
+# - DeepGEMM HIPC 权重布局、scale 和返回值适配由 SGLang 负责，避免 draft 误入 INT4 分支。
+# - 保留 LightOp MoE gate、DeepEP prep、GELU/clamp/smooth/quant、RMS/quant 融合。
+# - Indexer K cache 保持 INT8 + compact 布局，现有 LightOp dequant 和 TopK 路径不变。
+# - 本轮 Markov 核依赖 LightOp 0.6.0.post20261022+das.dtk2604；HIPC 依赖 DeepGEMM f45b27f。
+# - Markov 和节点内 TP8 LM head 只在 D 的 d1.sh 开启，P 不额外启用。
+# DSpark + DeepEP 的 DP verify 使用静态形状，保持各 EP rank 集体通信一致。
+# 主模型 routed MoE 使用 W4A8 HIPC，W8A8 路径保持原有 DeepGEMM 与 LightOp 激活量化融合。
+# P 的普通模式保留 PD 布局；D 的 W6 布局由 d1.sh 显式选择。
+# Spark mixed CT checkpoint: routed experts W4A8, dense/shared/draft remain W8A8.
+# DeepGEMM f45b27f: P normal dispatch uses contiguous HIPC; D uses masked HIPC.
+# N32 weight packing and scale/16 are handled once at model load by SGLang.
+# LightOp Spark fusions: grouped gate, dispatch preparation, BF16-rounding smooth quant.
+#DFS配置
+MOONCAKE_ENABLE_DFS=1
+MOONCAKE_DFS_FS_ADAPTER=posix
+MOONCAKE_DFS_ROOT_DIR=/mnt/DFS_test4/yb_space/dfs_300B_14
+MOONCAKE_DFS_ALLOCATOR_TYPE=bucket
+MOONCAKE_ENABLE_SSD_OFFLOAD=1
+MOONCAKE_OFFLOAD_STORAGE_BACKEND_DESCRIPTOR=distributed_storage_backend
+MOONCAKE_OFFLOAD_FILE_STORAGE_PATH=/mnt/DFS_test4/yb_space/dfs_300B_14
+MOONCAKE_DFS_BATCH_READ_THREADS=32
+SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT=60
+MOONCAKE_DFS_FORCE_ONE_REPLICA=True
+
+MOONCAKE_DFS_BATCH_READ_MERGE_ENABLED=1
+MC_STORE_MEMCPY=1
+SGLANG_MOONCAKE_FINAL_POLL_TIMEOUT_MS = 0
+MOONCAKE_OFFLOAD_LOCAL_BUFFER_SIZE_BYTES=1048576
+# L4 v002: readlayout replaces the two legacy READ_PLAN assignments.
+SGLANG_HICACHE_DIRECT_STORAGE_PAGE_SIZE = 128
+SGLANG_MOONCAKE_ENABLE_PREFETCH_BATCHING = 1
+
+SGLANG_TIMEOUT_KEEP_ALIVE=75
+SGLANG_MOONCAKE_SESSION_REFRESH_AGE_S=5
+# 与master参数中 --metrics_port=9014配置一致
+MOONCAKE_MASTER_METRICS_PORT=9014
+
+SGLANG_MOONCAKE_LOCAL_BUFFER_SIZE=1073741824
+# Shared cleanup, moved from both service scripts at the user's request.
+unset_envs = CUDA_HOME,NCCL_IB_GID_INDEX,SGLANG_ENABLE_DETERMINISTIC_INFERENCE,SGLANG_DISAGGREGATION_ALL_CP_RANKS_TRANSFER,HTTP_PROXY,HTTPS_PROXY,ALL_PROXY,http_proxy,https_proxy,all_proxy,SGLANG_DEEPEP_BF16_DISPATCH
+
+[global_prefill]
+# C059: explicit P unified buffer 20GiB
+MC_STORE_DFS_UNIFIED_BUFFER_SIZE_BYTES = 12884901888
+env_format = shell
+# [原脚本说明 / INI不适用] shebang属于源Bash文件；本配置不作为Bash执行。
+#!/usr/bin/env bash
+# =============================================================================
+# Prefill：单节点 TP8 / CP8 / EP8，1M 上下文
+# 保留 1110rc2 的模型、节点默认值、环境开关和引擎参数。
+# [保留原注释] “非1M”区分双节点/四节点D方案；context-length仍保留1048576。
+# [原脚本说明 / INI不适用] 本配置不接收$1/$2/$3，改由下列模型、模板和节点配置项提供。
+# 输入：$1=MODEL_PATH，$2=CHAT_TEMPLATE，$3=NNODES；未提供时使用环境变量/原默认值。
+# LOCAL_IP / MASTER_IP 可由部署平台注入；兼容 P_IP、D0_IP... 和 NODE_RANK。
+# ============================ 2. 节点 / 端口 ============================
+NODE_RANK = 0
+NNODES = 1
+LOCAL_IP = ${common:p_ip}
+P_IP = ${common:p_ip}
+MASTER_IP = ${common:p_ip}
+PORT = ${PORT:-30123}
+DIST_PORT = ${DIST_PORT:-5118}
+BOOTSTRAP_PORT = ${BOOTSTRAP_PORT:-8998}
+DIST_INIT_ADDR = ${common:p_ip}:5118
+# ============================ 3. 模型 / 模板 / 镜像路径 ============================
+MODEL_PATH = ${common:model_path}
+CHAT_TEMPLATE = ${common:chat_template}
+DRAFT_MODEL_PATH = ${common:draft_model_path}
+ROCSHMEM_TOPO_FILE_FORCE = ${ROCSHMEM_TOPO_FILE_FORCE:-/root/topo.config}
+MOONCAKE_MASTER_METRICS_PORT = ${MOONCAKE_MASTER_METRICS_PORT:-9014}
+# ============================ 5. 网络 / IB ============================
+NET_IFACE = ${NET_IFACE:-ib0}
+NCCL_SOCKET_IFNAME = ${NET_IFACE}
+GLOO_SOCKET_IFNAME = ${NET_IFACE}
+NCCL_IB_HCA = ${IB_DEVICES}
+ROCSHMEM_ALLOWED_IBV_DEVICES = ${IB_DEVICES}
+MC_ALLOWED_IBV_DEVICES = ${IB_DEVICES}
+SGLANG_HOST_IP = ${common:p_ip}
+NO_PROXY = localhost,127.0.0.1,${common:p_ip}
+# ============================ 6. 引擎开关 / 角色固定区 ============================
+# 以下沿用 1110rc2 的角色值；固定赋值会覆盖镜像公共层及外部同名变量。
+HIPBLASLT_TUNING_OVERRIDE_FILE = /root/gemm_gfx936/gfx936_hipblaslt_manual.csv
+SGLANG_PERF_NATIVE_BF16_ROPE = 1
+ROCBLAS_TENSILE_LIBPATH = /root/gemm_gfx936/library_gpu5
+SGLANG_DSPARK_SWA_KV_POOL_TARGET_BOOST = 1
+SGLANG_DSA_HCU_MAIN_KV_CP_OVERLAP = 1
+SGLANG_DSA_FUSED_CP_METADATA = 1
+SGLANG_DSA_FUSED_RMS_CLAMP_OUTPUT = 1
+SGLANG_DSA_STRIDED_RMS_INPUT = 1
+SGLANG_DSA_ROPE_PACKED_Q_OUTPUT = 1
+SGLANG_DSA_MQA_SAMPLED_TOPK = 1
+SGLANG_DSA_MQA_DIRECT_EMIT = 1
+SGLANG_DSA_PREFILL_PHYSICAL_KV = 1
+SGLANG_DSA_PREFILL_LAZY_INDEX_K_WORKSPACE = 1
+SGLANG_DSA_PREFILL_KV_WORKSPACE_ROUND = 1
+SGLANG_PERF_PREFILL_SHARED_OVERLAP = 0
+SGLANG_PERF_SHARED_EXPERT_OVERLAP = 0
+SGLANG_ENABLE_CP_V2 = 0
+SGLANG_DSV4_HCU_USE_BF16_FLASH_MLA = 0
+SGLANG_DSV4_HCU_USE_LIGHTOP_BF16_GATHER = 0
+SGLANG_USE_1STAGE_ALLREDUCE = 1
+LIGHTOP_MQA_LOGITS_BETA = 1
+# 限制mqa logits申请显存
+SGLANG_DSA_MQA_LOGITS_FREE_MEM_FRACTION = 0.1
+SGLANG_KV_LAYOUT_HCU_FA = 0
+PYTORCH_ALLOC_CONF = expandable_segments:True
+# ============================ 7. Mooncake / PD 传输 ============================
+MOONCAKE_MASTER = ${common:p_ip}:${common:master_port}
+MOONCAKE_TE_META_DATA_SERVER = http://${common:p_ip}:${common:metadata_port}/metadata
+MOONCAKE_CHECK_SERVER = true
+MOONCAKE_STANDALONE_STORAGE = false
+MOONCAKE_TENANT_ID = spark_main_w4a8_dspark_w8a8_20261021
+MOONCAKE_LOCAL_HOSTNAME = ${P_IP}
+MOONCAKE_PROTOCOL = rdma
+MOONCAKE_DEVICE = ${IB_DEVICES}
+MOONCAKE_GLOBAL_SEGMENT_SIZE = 0gb
+# ============================ 8. 显式清理 ============================
+unset_envs = CUDA_HOME,NCCL_IB_GID_INDEX,SGLANG_ENABLE_DETERMINISTIC_INFERENCE,SGLANG_DISAGGREGATION_ALL_CP_RANKS_TRANSFER,HTTP_PROXY,HTTPS_PROXY,ALL_PROXY,http_proxy,https_proxy,all_proxy,SGLANG_DEEPEP_BF16_DISPATCH,SGLANG_HICACHE_MOONCAKE_CONFIG_PATH,LIGHTOP_W8A8_TUNING_FILE
+# ============================ 4. 日志 / 缓存目录 ============================
+RUN_ID = ${RUN_ID:-$(date +%Y%m%d_%H%M%S)}
+# ============================ 4. 日志 / 缓存目录 ============================
+# [框架适配] LOG_FILE/SERVE_LOG保留为环境变量；实际重定向目标由对应服务节log_file决定。
+LOG_DIR = log/p
+LOG_FILE = ${LOG_DIR}/service_${RUN_ID}.log
+PYTHONPYCACHEPREFIX = ${PYTHONPYCACHEPREFIX:-/tmp/spark-delivery-pycache/${RUN_ID}/${HOSTNAME}}
+TRITON_CACHE_DIR = ${TRITON_CACHE_DIR:-/tmp/sglang-p-triton/${RUN_ID}}
+IB_DEVICES = ${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}
+no_proxy = ${NO_PROXY}
+
+
+SGLANG_RC2_P_BROADCAST_MEMORYVIEW = 1
+
+SGLANG_RC2_P_CONTROL_TENSOR_REUSE = 1
+
+SGLANG_RC2_P_IDLE_HEAP_TRIM = 1
+
+# Storage page size inherits L4 v002 global_prefill_common=128; no local 64 override.
+
+# L4 v002 batching=1 inherits global_prefill_common; duplicate local assignment removed.
+
+[sglang_prefill]
+# [框架适配] 原tee/exec启动方式不适用；框架使用nohup及下面的log_file重定向。
+log_file = log/p/p_$(date +%Y%m%d_%H%M%S).log
+# [原脚本说明 / INI不适用] INI没有SERVER_ARGS数组；框架将参数展开生成命令。
+# ============================ 9. 启动参数 ============================
+# 参数顺序及容量值沿用原脚本，改为数组以保持每个参数的边界。
+# [原脚本说明 / INI不适用] 原exec/tee的信号、退出状态语义不适用；框架用nohup后台启动并重定向日志。
+# exec 保留模型进程的退出状态，并让服务直接接收容器信号。
+command = python3 -m sglang.launch_server
+# ---- P/D 分离 / 传输 / 缓存层拆分 ----
+disaggregation-mode = prefill
+disaggregation-transfer-backend = mooncake
+enable-dsa-cache-layer-split = true
+enable-unified-cache-external-linker = true
+disaggregation-bootstrap-port = ${common:bootstrap_port}
+disaggregation-ib-device = ${common:ib_devices}
+# ---- 模型 / 上下文 / 服务监听 ----
+model-path = ${common:model_path}
+allow-auto-truncate = true
+context-length = 1048576
+trust-remote-code = true
+served-model-name = spark
+host = ${common:p_ip}
+port = ${common:prefill_port}
+# ---- 并行拓扑：TP8 / CP8 / EP8 ----
+tp-size = 8
+attn-cp-size = 8
+enable-prefill-cp = true
+cp-strategy = interleave
+ep-size = 8
+# ---- MoE / 通信 ----
+moe-a2a-backend = megamoe
+deepep-mode = normal
+deepep-dispatcher-output-dtype = int8
+# ---- 上下文 / 显存 / KV / 请求容量 ----
+dtype = bfloat16
+mem-fraction-static = 0.83
+chunked-prefill-size = 40960
+max-prefill-tokens = 40960
+# 1m场景下推荐改为1
+max-running-requests = 8
+kv-cache-dtype = fp8_e4m3
+page-size = 64
+# ---- 模型解析器 / Tokenizer / Chat 模板 ----
+model-config-parser = spark_v1
+tokenizer-mode = slow
+chat-template = ${common:chat_template}
+# ---- Attention（DSA）/ 采样后端 ----
+attention-backend = dsa
+prefill-attention-backend = dsa
+decode-attention-backend = dsa
+dsa-prefill-backend = flashmla_sparse
+dsa-decode-backend = flashmla_kv
+dsa-paged-mqa-logits-backend = lightop
+dsa-topk-backend = lightop
+sampling-backend = pytorch
+# ---- MoE runner / 量化 ----
+moe-runner-backend = deep_gemm
+quantization = slimquant_marlin
+# ---- CUDA Graph / 调度（P 侧图关闭） ----
+cuda-graph-backend-decode = disabled
+cuda-graph-backend-prefill = disabled
+disable-overlap-schedule = true
+# ---- DSPARK 投机解码 ----
+speculative-algorithm = DSPARK
+speculative-draft-model-path = ${common:draft_model_path}
+speculative-num-steps = 1
+speculative-eagle-topk = 1
+speculative-num-draft-tokens = 9
+speculative-dspark-block-size = 8
+speculative-draft-attention-backend = triton
+speculative-draft-kv-cache-dtype = fp8_e4m3
+speculative-draft-model-quantization = slimquant_marlin
+speculative-moe-runner-backend = deep_gemm
+speculative-moe-a2a-backend = deepep
+#----DFS-----
+enable-request-time-stats-logging = true
+mooncake-enable-page-wise-load = true
+mooncake-enable-waiting-queue-dfs-prefetch = true
+mooncake-waiting-queue-dfs-prefetch-workers = 4
+mooncake-waiting-queue-dfs-prefetch-max-requests = 12
+# ---- 指标 ----
+enable-metrics = true
+# 返回缓存token统计，便于核对实际命中率；新增参数尚未在服务器重启验证。
+enable-cache-report = true
+
+[global_decode_common]
+# Shared cleanup, moved from both service scripts at the user's request.
+env_format = shell
+# ============================ 10. 日志准备 / 启动 ============================
+# [框架适配] export完成后创建LOG_DIR和TRITON_CACHE_DIR；此处只是目录准备，不执行原脚本exec/tee。
+prepare_dirs = ${LOG_DIR},${TRITON_CACHE_DIR}
+# [原脚本说明 / INI不适用] 本配置不接收$1/$2/$3，改由对应模型、模板和节点配置项提供。
+# [原脚本说明 / INI不适用] shebang属于源Bash文件；本配置不作为Bash执行。
+# [保留原注释] “非1M”区分双节点/四节点D方案；context-length仍保留1048576。
+#!/usr/bin/env bash
+# =============================================================================
+# Decode：双节点 TP16 / DP16 / EP16，1M 上下文
+# 保留 1110rc2 的模型、节点默认值、环境开关和引擎参数。
+# 输入：$1=MODEL_PATH，$2=CHAT_TEMPLATE，$3=NNODES；未提供时使用环境变量/原默认值。
+# LOCAL_IP / MASTER_IP 可由部署平台注入；兼容 P_IP、D0_IP... 和 NODE_RANK。
+# 公共调优仍来自镜像 /root/env-dspark.sh
+# ============================ 2. 节点 / 端口 ============================
+# [框架适配] rank先于缓存/日志路径展开；global_decode_1/_2覆盖对应节点值。
+NODE_RANK = 0
+LOCAL_IP = ${common:d0_ip}
+SGLANG_DEPLOY_ROLE = decode
+NNODES = 2
+D0_IP = ${common:d0_ip}
+D1_IP = ${common:d1_ip}
+MASTER_IP = ${common:d0_ip}
+PORT = ${PORT:-30125}
+DIST_PORT = ${DIST_PORT:-5118}
+BOOTSTRAP_PORT = ${BOOTSTRAP_PORT:-8998}
+DIST_INIT_ADDR = ${common:d0_ip}:5118
+# ============================ 3. 模型 / 模板 / 镜像路径 ============================
+MODEL_PATH = ${common:model_path}
+CHAT_TEMPLATE = ${common:chat_template}
+DRAFT_MODEL_PATH = ${common:draft_model_path}
+ROCSHMEM_TOPO_FILE_FORCE = ${ROCSHMEM_TOPO_FILE_FORCE:-/root/topo.config}
+MOONCAKE_MASTER_METRICS_PORT = ${MOONCAKE_MASTER_METRICS_PORT:-9014}
+# ============================ 5. 网络 / IB ============================
+NET_IFACE = ${NET_IFACE:-ib0}
+IB_DEVICES = ${IB_DEVICES:-shca_0,shca_1,shca_2,shca_3}
+NCCL_SOCKET_IFNAME = ${NET_IFACE}
+GLOO_SOCKET_IFNAME = ${NET_IFACE}
+NCCL_IB_HCA = ${IB_DEVICES}
+ROCSHMEM_ALLOWED_IBV_DEVICES = ${IB_DEVICES}
+MC_ALLOWED_IBV_DEVICES = ${IB_DEVICES}
+NO_PROXY = localhost,127.0.0.1,${common:d0_ip},${common:d1_ip}
+# ============================ 6. 引擎开关 / 角色固定区 ============================
+# 以下沿用 1110rc2 的角色值；固定赋值会覆盖镜像公共层及外部同名变量。
+# DeepEP dispatch=128 配套 1 GiB 共享堆，保留硬赋值。
+SGLANG_DSPARK_SWA_KV_POOL_TARGET_BOOST = 0
+SGLANG_HCU_DSPARK_FAST_PREP = 1
+SGLANG_SPARK_LIGHTOP_PREPROCESS = 1
+HIP_GRAPH_ACCUMULATE_DISPATCH = 1
+SGLANG_SPARK_DSPARK_FLASHMLA = 1
+SGLANG_PD_DECODE_SYNC_HIERARCHY = 1
+SGLANG_SPARK_DSPARK_MASKED_KV_COMMIT = 1
+SGLANG_DSPARK_LIGHTOP_MARKOV = 1
+SGLANG_PERF_LM_HEAD_TP_SIZE = 8
+SGLANG_EXPERIMENTAL_DSV4_DECODE_RADIX_CACHE = 1
+PYTHONDONTWRITEBYTECODE = 1
+SGLANG_DEEPGEMM_DECODE_W6 = 1
+ROCSHMEM_HEAP_SIZE = 1073741824
+SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK = 128
+SGLANG_DSA_HCU_USE_BF16_FLASH_MLA = 1
+ROCSHMEM_GDA_NUM_QPS_DEFAULT_CTX = 288
+DEEPEP_ENABLE_LL_LAYERED_OPT = 1
+DEEPEP_LL_LAYERED_OPT_TOKEN_NUMS_THRESHOLD = 0
+SGLANG_DP_SCHEDULER_SYNC_TRANSPORT = gloo
+SGLANG_ENABLE_ASYNC_DP_MLP_SYNC = 0
+SGLANG_DISABLE_DRAFT_EXTEND_CUDA_GRAPH = 0
+# 2026-10-23 P/D 公共优化配置：
+# - 混合量化：主模型 routed MoE 为 W4A8，dense/shared/draft 为 W8A8。
+# - DeepGEMM HIPC 权重布局、scale 和返回值适配由 SGLang 负责，避免 draft 误入 INT4 分支。
+# - 保留 LightOp MoE gate、DeepEP prep、GELU/clamp/smooth/quant、RMS/quant 融合。
+# - Indexer K cache 保持 INT8 + compact 布局，现有 LightOp dequant 和 TopK 路径不变。
+# - 本轮 Markov 核依赖 LightOp 0.6.0.post20261022+das.dtk2604；HIPC 依赖 DeepGEMM f45b27f。
+# - Markov 和节点内 TP8 LM head 只在 D 的 d1.sh 开启，P 不额外启用。
+GLIBC_TUNABLES = ${GLIBC_TUNABLES:-glibc.rtld.optional_static_tls=0x4000}
+GPU_MAX_HW_QUEUES = ${GPU_MAX_HW_QUEUES:-4}
+HSA_FORCE_FINE_GRAIN_PCIE = ${HSA_FORCE_FINE_GRAIN_PCIE:-1}
+HSA_KERNARG_POOL_SIZE = ${HSA_KERNARG_POOL_SIZE:-8388608}
+HSA_USE_SVM = ${HSA_USE_SVM:-0}
+MC_ENABLE_DEST_DEVICE_AFFINITY = ${MC_ENABLE_DEST_DEVICE_AFFINITY:-1}
+MC_IB_GID_INDEX = ${MC_IB_GID_INDEX:-0}
+MC_IB_PCI_RELAXED_ORDERING = ${MC_IB_PCI_RELAXED_ORDERING:-0}
+NCCL_DEBUG = ${NCCL_DEBUG:-INFO}
+NCCL_NET_PLUGIN = ${NCCL_NET_PLUGIN:-shca}
+NCCL_PLUGIN_P2P = ${NCCL_PLUGIN_P2P:-ib}
+PYTHONFAULTHANDLER = ${PYTHONFAULTHANDLER:-1}
+PYTHONUNBUFFERED = ${PYTHONUNBUFFERED:-1}
+ROC_AQL_QUEUE_SIZE = ${ROC_AQL_QUEUE_SIZE:-131072}
+ROCSHMEM_DISABLE_HDP_FLUSH = ${ROCSHMEM_DISABLE_HDP_FLUSH:-1}
+ROCSHMEM_IB_GID_INDEX = ${ROCSHMEM_IB_GID_INDEX:-0}
+ROCSHMEM_MAX_NUM_CONTEXTS = ${ROCSHMEM_MAX_NUM_CONTEXTS:-1}
+SGLANG_DISABLE_DSA_INDEXER_FUSION = ${SGLANG_DISABLE_DSA_INDEXER_FUSION:-1}
+SGLANG_DISABLE_TRITON_SYMM_MEM_AG = ${SGLANG_DISABLE_TRITON_SYMM_MEM_AG:-1}
+SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT = ${SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT:-10000}
+SGLANG_DISAGGREGATION_WAITING_TIMEOUT = ${SGLANG_DISAGGREGATION_WAITING_TIMEOUT:-10000}
+SGLANG_DSA_COMPACT_INDEX_K_CACHE_PD = ${SGLANG_DSA_COMPACT_INDEX_K_CACHE_PD:-1}
+SGLANG_DSA_FUSE_TOPK = ${SGLANG_DSA_FUSE_TOPK:-true}
+SGLANG_DSA_HCU_FUSE_LN_ROPE = ${SGLANG_DSA_HCU_FUSE_LN_ROPE:-0}
+SGLANG_DSA_HCU_INT8_INDEX_K_CACHE = ${SGLANG_DSA_HCU_INT8_INDEX_K_CACHE:-1}
+SGLANG_DSA_HCU_LIGHTOP_INT8_INDEX_K_DEQUANT = ${SGLANG_DSA_HCU_LIGHTOP_INT8_INDEX_K_DEQUANT:-1}
+SGLANG_DSA_HCU_LIGHTOP_MASK_TOPK = ${SGLANG_DSA_HCU_LIGHTOP_MASK_TOPK:-0}
+SGLANG_DSA_TRITON_PREFILL = ${SGLANG_DSA_TRITON_PREFILL:-false}
+SGLANG_ENABLE_HEALTH_ENDPOINT_GENERATION = ${SGLANG_ENABLE_HEALTH_ENDPOINT_GENERATION:-0}
+SGLANG_ENABLE_JIT_DEEPGEMM = ${SGLANG_ENABLE_JIT_DEEPGEMM:-0}
+SGLANG_GROUPGEMM = ${SGLANG_GROUPGEMM:-true}
+SGLANG_HCU_FP8_KV_DEQUANT_BF16 = ${SGLANG_HCU_FP8_KV_DEQUANT_BF16:-0}
+SGLANG_HEALTH_CHECK_TIMEOUT = ${SGLANG_HEALTH_CHECK_TIMEOUT:-10000}
+SGLANG_JIT_DEEPGEMM_PRECOMPILE = ${SGLANG_JIT_DEEPGEMM_PRECOMPILE:-0}
+SGLANG_OPT_USE_TOPK_V2 = ${SGLANG_OPT_USE_TOPK_V2:-1}
+SGLANG_PLUGINS = ${SGLANG_PLUGINS:-tokenflow}
+SGLANG_ROCM_USE_AITER_MOE = ${SGLANG_ROCM_USE_AITER_MOE:-0}
+SGLANG_TOKENFLOW_LEGACY_COMPAT = ${SGLANG_TOKENFLOW_LEGACY_COMPAT:-1}
+SGLANG_USE_AITER = ${SGLANG_USE_AITER:-0}
+SGLANG_USE_AITER_AG = ${SGLANG_USE_AITER_AG:-0}
+SGLANG_USE_AITER_AR = ${SGLANG_USE_AITER_AR:-0}
+SGLANG_USE_AITER_MOE = ${SGLANG_USE_AITER_MOE:-0}
+SGLANG_USE_DEEPGEMM_BMM = ${SGLANG_USE_DEEPGEMM_BMM:-0}
+SGLANG_USE_LIGHTOP = ${SGLANG_USE_LIGHTOP:-1}
+SGLANG_USE_LIGHTOP_BACKAND = ${SGLANG_USE_LIGHTOP_BACKAND:-0}
+SGLANG_USE_LIGHTOP_EP_GATHER = ${SGLANG_USE_LIGHTOP_EP_GATHER:-0}
+SGLANG_USE_LIGHTOP_EP_MOE_ALIGN = ${SGLANG_USE_LIGHTOP_EP_MOE_ALIGN:-0}
+SGLANG_USE_LIGHTOP_EP_SCATTER = ${SGLANG_USE_LIGHTOP_EP_SCATTER:-0}
+SGLANG_USE_LIGHTOP_MASK_TOPK = ${SGLANG_USE_LIGHTOP_MASK_TOPK:-0}
+SGLANG_USE_LIGHTOP_PREFILL_DEQUANT = ${SGLANG_USE_LIGHTOP_PREFILL_DEQUANT:-0}
+SPARK_V1_RAW_SENTENCEPIECE = ${SPARK_V1_RAW_SENTENCEPIECE:-1}
+TORCHDYNAMO_DISABLE = ${TORCHDYNAMO_DISABLE:-1}
+USE_DCU_CUSTOM_ALLREDUCE = ${USE_DCU_CUSTOM_ALLREDUCE:-0}
+W8A8_SUPPORT_METHODS = ${W8A8_SUPPORT_METHODS:-3}
+# DSpark + DeepEP 的 DP verify 使用静态形状，保持各 EP rank 集体通信一致。
+SGLANG_RAGGED_VERIFY_MODE = ${SGLANG_RAGGED_VERIFY_MODE:-static}
+# 主模型 routed MoE 使用 W4A8 HIPC，W8A8 路径保持原有 DeepGEMM 与 LightOp 激活量化融合。
+# P 的普通模式保留 PD 布局；D 的 W6 布局由 d1.sh 显式选择。
+SGLANG_USE_LIGHTOP_FUSE_GELU_CLAMP_SMOOTH_QUANT = ${SGLANG_USE_LIGHTOP_FUSE_GELU_CLAMP_SMOOTH_QUANT:-1}
+# Spark mixed CT checkpoint: routed experts W4A8, dense/shared/draft remain W8A8.
+# DeepGEMM f45b27f: P normal dispatch uses contiguous HIPC; D uses masked HIPC.
+# N32 weight packing and scale/16 are handled once at model load by SGLang.
+SGLANG_SPARK_W4A8_CT = ${SGLANG_SPARK_W4A8_CT:-1}
+SGLANG_USE_W4A8_CONTIGUOUS_HIPC = ${SGLANG_USE_W4A8_CONTIGUOUS_HIPC:-1}
+SGLANG_USE_W4A8_MASKED_HIPC = ${SGLANG_USE_W4A8_MASKED_HIPC:-1}
+SGLANG_USE_LIGHTOP_W4A8_MARLIN_MOE = ${SGLANG_USE_LIGHTOP_W4A8_MARLIN_MOE:-0}
+# LightOp Spark fusions: grouped gate, dispatch preparation, BF16-rounding smooth quant.
+SGLANG_USE_LIGHTOP_MOE_GATE = ${SGLANG_USE_LIGHTOP_MOE_GATE:-1}
+SGLANG_USE_LIGHTOP_FUSE_DEEPEP_PREP = ${SGLANG_USE_LIGHTOP_FUSE_DEEPEP_PREP:-1}
+SGLANG_USE_LIGHTOP_FUSE_SMOOTH_PER_TOKEN_QUANT = ${SGLANG_USE_LIGHTOP_FUSE_SMOOTH_PER_TOKEN_QUANT:-1}
+SGLANG_USE_LIGHTOP_FUSE_DENSE_GELU_CLAMP_SMOOTH_QUANT = ${SGLANG_USE_LIGHTOP_FUSE_DENSE_GELU_CLAMP_SMOOTH_QUANT:-1}
+SGLANG_USE_LIGHTOP_RMSNORM_CLAMP = ${SGLANG_USE_LIGHTOP_RMSNORM_CLAMP:-1}
+SGLANG_USE_LIGHTOP_FUSE_Q_A_RMSNORM_CLAMP_SMOOTH_QUANT = ${SGLANG_USE_LIGHTOP_FUSE_Q_A_RMSNORM_CLAMP_SMOOTH_QUANT:-1}
+SGLANG_USE_LIGHTOP_FUSE_DECODER_RMSNORM_CLAMP_SMOOTH_QUANT = ${SGLANG_USE_LIGHTOP_FUSE_DECODER_RMSNORM_CLAMP_SMOOTH_QUANT:-1}
+SGLANG_DSPARK_SWA_KV_POOL = ${SGLANG_DSPARK_SWA_KV_POOL:-1}
+SGLANG_DSPARK_PD_SKIP_SWA_DRAFT_KV = ${SGLANG_DSPARK_PD_SKIP_SWA_DRAFT_KV:-1}
+# ============================ 4. 日志 / 缓存目录 ============================
+RUN_ID = ${RUN_ID:-$(date +%Y%m%d_%H%M%S)}
+RUN_TS = ${RUN_TS:-${RUN_ID}}
+# ============================ 4. 日志 / 缓存目录 ============================
+# [框架适配] LOG_FILE/SERVE_LOG保留为环境变量；实际重定向目标由对应服务节log_file决定。
+LOG_DIR = log/d${NODE_RANK}
+SERVE_LOG = ${LOG_DIR}/service_${RUN_ID}.log
+TRITON_CACHE_DIR = ${TRITON_CACHE_DIR:-/tmp/sglang-d-triton/${RUN_ID}/rank${NODE_RANK}}
+SGLANG_HOST_IP = ${LOCAL_IP}
+no_proxy = ${NO_PROXY}
+
+
+SGLANG_SPARK_W4A8_LL_COMBINED_PHASES = 0
+
+SGLANG_HCU_DSPARK_SWA_RING_GPU_REFRESH = 1
+
+SGLANG_DSA_HCU_D_MLA_PACKED_RESCALE = 0
+
+SGLANG_DSA_STRIDED_RMS_INPUT = 1
+
+SGLANG_DSA_FUSED_RMS_CLAMP_OUTPUT = 1
+
+LIGHTOP_W8A8_SMALL_M_ASM = 0
+
+SGLANG_DSA_HCU_TARGET_VERIFY_GROUPED_MQA = 1
+
+SGLANG_DSA_HCU_PAGED_TOPK_COMPACT = 1
+
+SGLANG_DSA_HCU_FUSE_INDEXER_K_ROPE = 1
+
+SGLANG_DSA_HCU_FUSE_MLA_CLAMP_SMOOTH = 1
+[global_decode_1]
+LOCAL_IP = ${common:d0_ip}
+NODE_RANK = 0
+
+[global_decode_2]
+LOCAL_IP = ${common:d1_ip}
+NODE_RANK = 1
+
+[sglang_decode_common]
+# [框架适配] 原tee/exec启动方式不适用；框架使用nohup及下面的log_file重定向。
+# [原脚本说明 / INI不适用] INI没有SERVER_ARGS数组；框架将参数展开生成命令。
+# ============================ 7. Mooncake / PD 传输 ============================
+# 本角色没有额外的 Mooncake 地址赋值；通信设备已在网络区配置。
+# ============================ 8. 显式清理 ============================
+# 本角色保留原行为，不新增 unset。
+# ============================ 9. 启动参数 ============================
+# 参数顺序及容量值沿用原脚本，改为数组以保持每个参数的边界。
+# [原脚本说明 / INI不适用] 原exec/tee的信号、退出状态语义不适用；框架用nohup后台启动并重定向日志。
+# exec 保留模型进程的退出状态，并让服务直接接收容器信号。
+command = python3 -m sglang.launch_server
+# ---- P/D 分离 / 传输 / 回退 ----
+disaggregation-mode = decode
+disaggregation-decode-enable-radix-cache = true
+disaggregation-transfer-backend = mooncake
+disaggregation-bootstrap-port = ${common:bootstrap_port}
+disaggregation-ib-device = ${common:ib_devices}
+disaggregation-decode-retraction-rebootstrap = true
+disaggregation-decode-retraction-backup = cpu_tensor
+allow-auto-truncate = true
+# ---- 负载均衡 / 请求池 ----
+load-balance-method = total_tokens
+num-reserved-decode-tokens = 4096
+# ---- 模型 / 服务监听 / 分布式初始化 ----
+model-path = ${common:model_path}
+trust-remote-code = true
+served-model-name = spark
+host =
+port = ${common:decode_port}
+dist-init-addr = ${common:d0_ip}:5118
+nnodes = 2
+node-rank = 0
+# ---- 并行拓扑：TP16 / DP16 / EP16 ----
+tp-size = 16
+dp-size = 16
+enable-dp-attention = true
+enable-dp-lm-head = true
+enable-dp-attention-local-control-broadcast = true
+ep-size = 16
+moe-dense-tp-size = 1
+# ---- MoE / 通信 ----
+moe-a2a-backend = deepep
+deepep-mode = low_latency
+deepep-dispatcher-output-dtype = int8
+# ---- 上下文 / 显存 / KV / 请求容量 ----
+dtype = bfloat16
+mem-fraction-static = 0.85
+chunked-prefill-size = 1024
+max-prefill-tokens = 1024
+max-running-requests = 32
+context-length = 1048576
+kv-cache-dtype = fp8_e4m3
+page-size = 64
+# ---- 模型解析器 / Tokenizer / Chat 模板 ----
+model-config-parser = spark_v1
+tokenizer-mode = slow
+chat-template = ${common:chat_template}
+# ---- Attention（DSA）/ 采样后端 ----
+attention-backend = dsa
+prefill-attention-backend = dsa
+decode-attention-backend = dsa
+dsa-prefill-backend = flashmla_kv
+dsa-decode-backend = flashmla_kv
+dsa-paged-mqa-logits-backend = lightop
+dsa-topk-backend = lightop
+sampling-backend = pytorch
+# ---- MoE runner / 量化 ----
+moe-runner-backend = deep_gemm
+quantization = slimquant_marlin
+# ---- 通信 / CUDA Graph（decode breakable，bs 1..8） ----
+disable-custom-all-reduce = true
+cuda-graph-backend-decode = breakable
+cuda-graph-max-bs-decode = 8
+cuda-graph-bs-decode = 1 2 3 4 5 6 7 8
+cuda-graph-backend-prefill = disabled
+# ---- DSPARK 投机解码 ----
+speculative-algorithm = DSPARK
+speculative-draft-model-path = ${common:draft_model_path}
+speculative-num-steps = 1
+speculative-eagle-topk = 1
+speculative-num-draft-tokens = 9
+speculative-dspark-block-size = 8
+speculative-draft-attention-backend = triton
+speculative-draft-kv-cache-dtype = fp8_e4m3
+speculative-draft-model-quantization = slimquant_marlin
+speculative-moe-runner-backend = deep_gemm
+speculative-moe-a2a-backend = deepep
+# ---- 指标 ----
+enable-metrics = true
+# 返回缓存token统计，便于核对实际命中率；新增参数尚未在服务器重启验证。
+enable-cache-report = true
+
+[sglang_decode]
+log_file = log/d0/d_$(date +%Y%m%d_%H%M%S).log
+
+[sglang_decode_2]
+log_file = log/d1/d_$(date +%Y%m%d_%H%M%S).log
+
+[router_global]
+env_format = shell
+
+# [原脚本说明 / INI不适用] shebang属于源Bash文件；本配置不作为Bash执行。
+#!/usr/bin/env bash
+unset_envs = HTTP_PROXY,HTTPS_PROXY,ALL_PROXY,http_proxy,https_proxy,all_proxy
+NO_PROXY = localhost,127.0.0.1,${common:p_ip},${common:d0_ip},${common:d1_ip}
+no_proxy = ${NO_PROXY}
+
+[router]
+command = python3 -m sglang_router.launch_router
+host = ${common:p_ip}
+port = 10016
+pd-disaggregation = true
+prefill_endpoints = http://${common:p_ip}:${common:prefill_port} ${common:bootstrap_port}
+decode_endpoints = http://${common:d0_ip}:${common:decode_port}
+policy = round_robin
+request-timeout-secs = 3600
+worker-startup-timeout-secs = 1800
+prometheus-host = ${common:p_ip}
+prometheus-port = 10017

@@ -1,0 +1,149 @@
+{
+  "status": "PREVIEW_NOT_DEPLOYMENT_VALIDATED",
+  "deployment": "example_multi_pd",
+  "source_sha256": "7f37ac9361ef307641dc18cc191ec4d9776ac315e1974fb50d4384f9168a16c8",
+  "warnings": [
+    "Example IP/device configuration is not a verified live environment",
+    "DFS root unresolved; package compatibility and storage attachment not verified",
+    "HIP/ROCR visibility and container device mapping require on-site validation",
+    "Router repeated backend flags require runtime-version validation",
+    "Keep scripts/ and log/ sibling layout when distributing; no services executed"
+  ],
+  "files": {
+    "master_0": {
+      "source_script": "master",
+      "target": {
+        "host": "192.0.2.10",
+        "service_ip": "192.0.2.10",
+        "port": 50156,
+        "metrics_port": 9014,
+        "metadata_port": 8095
+      },
+      "sha256": "1301ddae23fa3ccfca176f7e3a7f81574369b9c6b00f9e9b6e2168b4d0e8c325"
+    },
+    "store_0": {
+      "source_script": "store",
+      "target": {
+        "host": "192.0.2.11",
+        "service_ip": "192.0.2.11",
+        "port": 50052,
+        "http_port": 9300
+      },
+      "sha256": "a6d6de067cd054f2b83c4d20f1405cb42325c3f3a89bc5a19fc7b6c1d709519b"
+    },
+    "router_0": {
+      "source_script": "router",
+      "target": {
+        "host": "192.0.2.12",
+        "service_ip": "192.0.2.12",
+        "port": 10016,
+        "metrics_port": 10017
+      },
+      "sha256": "89a49794c47be1175cd581cbc3e4b8d6f3e9cd707fce91da247fd378cd10b5c1"
+    },
+    "prefill_p0_rank0": {
+      "source_script": "prefill",
+      "target": {
+        "host": "192.0.2.20",
+        "service_ip": "192.0.2.20",
+        "port": 30123,
+        "rank": 0,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "bootstrap_port": 8998
+      },
+      "sha256": "6153fec8be34d015ff9afbba32b23c81f46d8e1942f040f753a6ea7149b9a066"
+    },
+    "prefill_p1_rank0": {
+      "source_script": "prefill",
+      "target": {
+        "host": "192.0.2.21",
+        "service_ip": "192.0.2.21",
+        "port": 30123,
+        "rank": 0,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "bootstrap_port": 8998
+      },
+      "sha256": "9359a9bc2bb2525b80547dee9b70de8b749bca80528186aace23b5adb25f54e0"
+    },
+    "decode_d0_rank0": {
+      "source_script": "decode_2node",
+      "target": {
+        "host": "192.0.2.30",
+        "service_ip": "192.0.2.30",
+        "port": 30125,
+        "rank": 0,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "sha256": "739dd5052ce682106e8d5f9404cfac06a3b02712a8385f2d8cae1f98717f78bc"
+    },
+    "decode_d0_rank1": {
+      "source_script": "decode_2node",
+      "target": {
+        "host": "192.0.2.31",
+        "service_ip": "192.0.2.31",
+        "port": 30125,
+        "rank": 1,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "sha256": "c85a088aecb2d5fdc8f31c33619edb8287f2196ce5a1092f450d217b7d777c0d"
+    }
+  },
+  "effective_overrides": {
+    "prefill_p1_rank0": {
+      "sources": [
+        "groups/p1"
+      ],
+      "env": {
+        "MOONCAKE_DFS_BATCH_READ_THREADS": "16"
+      },
+      "cli": {
+        "max-running-requests": "8"
+      }
+    },
+    "decode_d0_rank1": {
+      "sources": [
+        "instances/decode_d0_rank1"
+      ],
+      "env": {
+        "KVCACHE_LAB_EXAMPLE_LABEL": "decode rank 1 only"
+      },
+      "cli": {}
+    }
+  }
+}

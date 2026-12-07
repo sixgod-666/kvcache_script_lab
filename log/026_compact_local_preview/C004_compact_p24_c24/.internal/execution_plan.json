@@ -1,0 +1,205 @@
+{
+  "services": [
+    {
+      "id": "master_0",
+      "phase": "master",
+      "execution": {
+        "host": "10.113.129.24",
+        "container": "300b_1203_yb",
+        "output_mount": null
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_compact_local_preview\\C004_compact_p24_c24\\.internal\\scripts\\master_0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 50156
+        },
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 9014
+        },
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 8095
+        }
+      ]
+    },
+    {
+      "id": "store_0",
+      "phase": "store",
+      "execution": {
+        "host": "10.113.129.24",
+        "container": "300b_1203_yb",
+        "output_mount": null
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_compact_local_preview\\C004_compact_p24_c24\\.internal\\scripts\\store_0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 50052
+        },
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 9300
+        }
+      ]
+    },
+    {
+      "id": "router_0",
+      "phase": "router",
+      "execution": {
+        "host": "10.113.129.24",
+        "container": "300b_1203_yb",
+        "output_mount": null
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_compact_local_preview\\C004_compact_p24_c24\\.internal\\scripts\\router_0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 10016
+        },
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 10017
+        },
+        {
+          "type": "http",
+          "url": "http://10.113.129.24:10016/v1/models"
+        }
+      ]
+    },
+    {
+      "id": "prefill_p0_rank0",
+      "phase": "model",
+      "execution": {
+        "host": "10.113.129.24",
+        "container": "300b_1203_yb",
+        "output_mount": null
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_compact_local_preview\\C004_compact_p24_c24\\.internal\\scripts\\prefill_p0_rank0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 30123
+        },
+        {
+          "type": "tcp",
+          "host": "10.113.129.24",
+          "port": 8998
+        },
+        {
+          "type": "http",
+          "url": "http://10.113.129.24:30123/v1/models"
+        }
+      ]
+    },
+    {
+      "id": "decode_d0_rank0",
+      "phase": "model",
+      "execution": {
+        "host": "10.113.129.25",
+        "container": "300b_1203_yb",
+        "output_mount": null
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_compact_local_preview\\C004_compact_p24_c24\\.internal\\scripts\\decode_d0_rank0.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "10.113.129.25",
+          "port": 30125
+        }
+      ]
+    },
+    {
+      "id": "decode_d0_rank1",
+      "phase": "model",
+      "execution": {
+        "host": "10.113.129.26",
+        "container": "300b_1203_yb",
+        "output_mount": null
+      },
+      "argv": [
+        "bash",
+        "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_compact_local_preview\\C004_compact_p24_c24\\.internal\\scripts\\decode_d0_rank1.sh"
+      ],
+      "probes": [
+        {
+          "type": "tcp",
+          "host": "10.113.129.26",
+          "port": 30125
+        }
+      ]
+    }
+  ],
+  "benchmark": {
+    "argv": [
+      "python3",
+      "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/tools/lmcache_benchmarks/long_doc_qa/long_doc_qa.py",
+      "--base-url",
+      "http://10.113.129.24:10016/v1",
+      "--model",
+      "spark",
+      "--json-output",
+      "--document-length",
+      "65536",
+      "--num-documents",
+      "1",
+      "--output-len",
+      "1",
+      "--max-inflight-requests",
+      "24",
+      "--repeat-count",
+      "1",
+      "--repeat-mode",
+      "tile",
+      "--hit-miss-ratio",
+      "0.99",
+      "--page-size",
+      "64",
+      "--text-source",
+      "random",
+      "--tokenizer",
+      "/ai_data/models/300b_fast_main_w4a8_flexsmooth_ssz_dspark_w8a8_ssz_20261029_packed",
+      "--token-seed",
+      "1",
+      "--ignore-eos"
+    ],
+    "execution": {
+      "host": "10.113.129.24",
+      "container": "300b_1203_yb",
+      "python": "python3",
+      "tool_path": "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/tools/lmcache_benchmarks/long_doc_qa/long_doc_qa.py",
+      "tool_sha256": "9a7844bade54774886adc5da27d3ede53b2d3bd8d6af2ae37ab741bbdb25a089",
+      "output_mount": "/mnt/DFS_test4/yb_space/xpro/kvcache_script_lab/log/026_framework_restart_validation_20261207/C004_compact_p24_c24"
+    },
+    "timeout_seconds": 7200,
+    "base_url": "http://10.113.129.24:10016/v1"
+  },
+  "lifecycle": {
+    "cleanup_owned": false,
+    "readiness_timeout_seconds": 600
+  }
+}

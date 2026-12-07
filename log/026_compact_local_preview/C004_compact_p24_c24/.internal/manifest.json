@@ -1,0 +1,314 @@
+{
+  "mode": "env-package",
+  "status": "PREVIEW_NOT_DEPLOYMENT_VALIDATED",
+  "files": {
+    "master_0": {
+      "template": "master",
+      "target": {
+        "host": "10.113.129.24",
+        "service_ip": "10.113.129.24",
+        "port": 50156,
+        "metrics_port": 9014,
+        "metadata_port": 8095,
+        "container": "300b_1203_yb"
+      },
+      "env": {
+        "MOONCAKE_DFS_BUCKET_CAPACITY": "4294967296",
+        "MOONCAKE_DFS_MAX_BUCKET_COUNT": "4096",
+        "MOONCAKE_DFS_READY_BUCKET_COUNT": "4",
+        "MOONCAKE_EXT_DIR": "/guofy/packages/1203/mooncake/1227so/private/dist/",
+        "MOONCAKE_ENABLE_DFS": "1",
+        "MOONCAKE_DFS_FS_ADAPTER": "posix",
+        "MOONCAKE_DFS_ROOT_DIR": "/mnt/DFS_test4/yb_space/dfs_300B_14",
+        "MOONCAKE_DFS_ALLOCATOR_TYPE": "bucket",
+        "MOONCAKE_DFS_EVICTION_HIGH_WATERMARK": "0.80",
+        "MOONCAKE_DFS_EVICTION_LOW_WATERMARK": "0.60",
+        "MOONCAKE_DFS_EVICTION_CHECK_INTERVAL": "2",
+        "MOONCAKE_DFS_DEFERRED_FREE_SECONDS": "10",
+        "MOONCAKE_OFFLOAD_DFS_HEARTBEAT_INTERVAL_SECONDS": "30",
+        "NODE_IP": "10.113.129.24",
+        "MASTER_BIND_HOST": "10.113.129.24",
+        "MASTER_PORT": "50156",
+        "MASTER_METRICS_PORT": "9014",
+        "METADATA_BIND_HOST": "10.113.129.24",
+        "METADATA_PORT": "8095"
+      },
+      "cli": {
+        "default_kv_lease_ttl": "30000",
+        "enable_offload": "true",
+        "eviction_high_watermark_ratio": "0.8"
+      },
+      "override_sources": [],
+      "baseline_sha256": "603501b2d992b5bf5729e8356e1cbe7236f320bc74b8e8a26c56ae898ff94004"
+    },
+    "store_0": {
+      "template": "store",
+      "target": {
+        "host": "10.113.129.24",
+        "service_ip": "10.113.129.24",
+        "port": 50052,
+        "http_port": 9300,
+        "container": "300b_1203_yb"
+      },
+      "env": {
+        "MOONCAKE_OFFLOAD_FILE_STORAGE_PATH": "/mnt/DFS_test4/yb_space/dfs_300B_14",
+        "MOONCAKE_ENABLE_DFS": "1",
+        "MOONCAKE_DFS_FS_ADAPTER": "posix",
+        "MOONCAKE_DFS_ROOT_DIR": "/mnt/DFS_test4/yb_space/dfs_300B_14",
+        "MOONCAKE_DFS_ALLOCATOR_TYPE": "bucket",
+        "MOONCAKE_OFFLOAD_ENABLED": "True",
+        "MOONCAKE_OFFLOAD_STORAGE_BACKEND_DESCRIPTOR": "distributed_storage_backend",
+        "MOONCAKE_OFFLOAD_LOCAL_BUFFER_SIZE_BYTES": "1048576",
+        "MC_STORE_DFS_UNIFIED_BUFFER_SIZE_BYTES": "0",
+        "MC_DISABLE_HIP": "1",
+        "MOONCAKE_EXT_DIR": "/guofy/packages/1203/mooncake/1227so/private/dist/",
+        "MOONCAKE_DFS_BUCKET_CAPACITY": "4294967296",
+        "STORE_GLOBAL_SEGMENT_SIZE": "50GB",
+        "NODE_IP": "10.113.129.24",
+        "MASTER_HOST": "10.113.129.24",
+        "MASTER_PORT": "50156",
+        "METADATA_PORT": "8095",
+        "STORE_BIND_HOST": "10.113.129.24",
+        "STORE_PORT": "50052",
+        "STORE_HTTP_PORT": "9300"
+      },
+      "cli": {
+        "enable_offload": "true"
+      },
+      "override_sources": [],
+      "baseline_sha256": "8fb3fc0ea521141ed72511635d69f2de9d9592fc5073735eb99bb26215f8ce6d"
+    },
+    "router_0": {
+      "template": "router",
+      "target": {
+        "host": "10.113.129.24",
+        "service_ip": "10.113.129.24",
+        "port": 10016,
+        "metrics_port": 10017,
+        "container": "300b_1203_yb"
+      },
+      "env": {},
+      "cli": {},
+      "override_sources": [],
+      "baseline_sha256": "bdef3e9b25a209cc3c8078809b4ba18e58ad8d0e5b00cc5d8d40712150d95409"
+    },
+    "prefill_p0_rank0": {
+      "template": "prefill",
+      "target": {
+        "host": "10.113.129.24",
+        "service_ip": "10.113.129.24",
+        "port": 30123,
+        "rank": 0,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "bootstrap_port": 8998,
+        "container": "300b_1203_yb"
+      },
+      "env": {
+        "MC_DISABLE_HIP": "1",
+        "MOONCAKE_EXT_DIR": "/guofy/packages/1203/mooncake/1227so/private/dist/",
+        "MOONCAKE_DFS_BUCKET_CAPACITY": "4294967296",
+        "MC_STORE_DFS_READ_TRACE": "1",
+        "MOONCAKE_ENABLE_DFS": "1",
+        "MOONCAKE_DFS_FS_ADAPTER": "posix",
+        "MOONCAKE_DFS_ROOT_DIR": "/mnt/DFS_test4/yb_space/dfs_300B_14",
+        "MOONCAKE_DFS_ALLOCATOR_TYPE": "bucket",
+        "MOONCAKE_ENABLE_SSD_OFFLOAD": "1",
+        "MOONCAKE_OFFLOAD_STORAGE_BACKEND_DESCRIPTOR": "distributed_storage_backend",
+        "MOONCAKE_OFFLOAD_FILE_STORAGE_PATH": "/mnt/DFS_test4/yb_space/dfs_300B_14",
+        "MOONCAKE_DFS_BATCH_READ_THREADS": "32",
+        "SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT": "60",
+        "MOONCAKE_DFS_FORCE_ONE_REPLICA": "True",
+        "MOONCAKE_DFS_BATCH_READ_MERGE_ENABLED": "1",
+        "MC_STORE_MEMCPY": "1",
+        "SGLANG_MOONCAKE_FINAL_POLL_TIMEOUT_MS": "0",
+        "MOONCAKE_OFFLOAD_LOCAL_BUFFER_SIZE_BYTES": "1048576",
+        "SGLANG_HICACHE_DIRECT_STORAGE_PAGE_SIZE": "128",
+        "SGLANG_MOONCAKE_ENABLE_PREFETCH_BATCHING": "1",
+        "SGLANG_TIMEOUT_KEEP_ALIVE": "75",
+        "SGLANG_MOONCAKE_SESSION_REFRESH_AGE_S": "5",
+        "SGLANG_MOONCAKE_LOCAL_BUFFER_SIZE": "1073741824",
+        "MC_STORE_DFS_UNIFIED_BUFFER_SIZE_BYTES": "12884901888",
+        "LOCAL_IP": "10.113.129.24",
+        "P_IP": "10.113.129.24",
+        "NODE_RANK": "0",
+        "NNODES": "1",
+        "MASTER_IP": "10.113.129.24",
+        "PORT": "30123",
+        "DIST_PORT": "5118",
+        "DIST_INIT_ADDR": "10.113.129.24:5118",
+        "HIP_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+        "BOOTSTRAP_PORT": "8998",
+        "MOONCAKE_MASTER": "10.113.129.24:50156",
+        "MOONCAKE_TE_META_DATA_SERVER": "http://10.113.129.24:8095/metadata",
+        "MOONCAKE_LOCAL_HOSTNAME": "10.113.129.24",
+        "MOONCAKE_MASTER_METRICS_PORT": "9014",
+        "SGLANG_HOST_IP": "10.113.129.24",
+        "NO_PROXY": "localhost,127.0.0.1,10.113.129.24,10.113.129.25,10.113.129.26",
+        "no_proxy": "localhost,127.0.0.1,10.113.129.24,10.113.129.25,10.113.129.26",
+        "IB_DEVICES": "shca_0,shca_1,shca_2,shca_3"
+      },
+      "cli": {
+        "mooncake-enable-page-wise-load": true,
+        "mooncake-enable-waiting-queue-dfs-prefetch": true,
+        "mooncake-waiting-queue-dfs-prefetch-workers": "4",
+        "mooncake-waiting-queue-dfs-prefetch-max-requests": "12",
+        "enable-cache-report": true,
+        "enable-request-time-stats-logging": true,
+        "max-running-requests": "24"
+      },
+      "override_sources": [
+        "roles/prefill",
+        "groups/p0"
+      ],
+      "baseline_sha256": "32e0e7dfb2603037c5a9e9af55be52099f0e662483fd185cef0b51be71be1ebe"
+    },
+    "decode_d0_rank0": {
+      "template": "decode_2node",
+      "target": {
+        "host": "10.113.129.25",
+        "service_ip": "10.113.129.25",
+        "port": 30125,
+        "rank": 0,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "container": "300b_1203_yb"
+      },
+      "env": {
+        "LOCAL_IP": "10.113.129.25",
+        "P_IP": "10.113.129.24",
+        "NODE_RANK": "0",
+        "NNODES": "2",
+        "MASTER_IP": "10.113.129.25",
+        "PORT": "30125",
+        "DIST_PORT": "5118",
+        "DIST_INIT_ADDR": "10.113.129.25:5118",
+        "HIP_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+        "D0_IP": "10.113.129.25",
+        "D1_IP": "10.113.129.26",
+        "MOONCAKE_MASTER": "10.113.129.24:50156",
+        "MOONCAKE_TE_META_DATA_SERVER": "http://10.113.129.24:8095/metadata",
+        "MOONCAKE_LOCAL_HOSTNAME": "10.113.129.25",
+        "MOONCAKE_MASTER_METRICS_PORT": "9014",
+        "SGLANG_HOST_IP": "10.113.129.25",
+        "NO_PROXY": "localhost,127.0.0.1,10.113.129.24,10.113.129.25,10.113.129.26",
+        "no_proxy": "localhost,127.0.0.1,10.113.129.24,10.113.129.25,10.113.129.26"
+      },
+      "cli": {
+        "enable-cache-report": true
+      },
+      "override_sources": [
+        "roles/decode"
+      ],
+      "baseline_sha256": "ab73b506ee4ca7f896b5dbebe1cf6b50a82d6804a50a338d7881c812d15a9382"
+    },
+    "decode_d0_rank1": {
+      "template": "decode_2node",
+      "target": {
+        "host": "10.113.129.26",
+        "service_ip": "10.113.129.26",
+        "port": 30125,
+        "rank": 1,
+        "device_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "container": "300b_1203_yb"
+      },
+      "env": {
+        "LOCAL_IP": "10.113.129.26",
+        "P_IP": "10.113.129.24",
+        "NODE_RANK": "1",
+        "NNODES": "2",
+        "MASTER_IP": "10.113.129.25",
+        "PORT": "30125",
+        "DIST_PORT": "5118",
+        "DIST_INIT_ADDR": "10.113.129.25:5118",
+        "HIP_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+        "D0_IP": "10.113.129.25",
+        "D1_IP": "10.113.129.26",
+        "MOONCAKE_MASTER": "10.113.129.24:50156",
+        "MOONCAKE_TE_META_DATA_SERVER": "http://10.113.129.24:8095/metadata",
+        "MOONCAKE_LOCAL_HOSTNAME": "10.113.129.26",
+        "MOONCAKE_MASTER_METRICS_PORT": "9014",
+        "SGLANG_HOST_IP": "10.113.129.26",
+        "NO_PROXY": "localhost,127.0.0.1,10.113.129.24,10.113.129.25,10.113.129.26",
+        "no_proxy": "localhost,127.0.0.1,10.113.129.24,10.113.129.25,10.113.129.26"
+      },
+      "cli": {
+        "enable-cache-report": true
+      },
+      "override_sources": [
+        "roles/decode"
+      ],
+      "baseline_sha256": "ab73b506ee4ca7f896b5dbebe1cf6b50a82d6804a50a338d7881c812d15a9382"
+    }
+  },
+  "warnings": [
+    "No service execution; Docker and multi-host execution remain unsupported",
+    "DFS root unresolved unless explicitly replaced in input",
+    "Role templates require Bash mapfile -d and Python3 standard library",
+    "Raw baseline never modified; templates contain explicit hooks"
+  ],
+  "sha256": {
+    "env/common.sh": "a2583bb4930c8e033268d0a53661237f788753a0995762a9b7b5e433e698b875",
+    "runtime/argv_patch.py": "bfe0e453ae70f8961af82ad3ca97133468db6dea90acc305978979ce960e84a9",
+    "baseline/master.sh": "603501b2d992b5bf5729e8356e1cbe7236f320bc74b8e8a26c56ae898ff94004",
+    "templates/master.sh": "a4cbbb9d7782136628b1fa98a002f73d6581199bcf6e5dba178b808bdeb7515d",
+    "env/master_0.sh": "31d653b129b9348de5101ab78e37f200db994970a9e7fdd9708332c45b2926ec",
+    "params/master_0.json": "5295652f2a7b8d0e743a2048e338f344898c4ad55d3d3cc7ceda9a52087cb693",
+    "scripts/master_0.sh": "37d5d11cc3ab3fb0973e56260ac94835405897dfa9ca0bb6f3d0488784307d67",
+    "diffs/master.diff": "00380e61377531c2b1e1ca7b9e154a38a96790960de1a823732e9f47f80a0dbc",
+    "baseline/store.sh": "8fb3fc0ea521141ed72511635d69f2de9d9592fc5073735eb99bb26215f8ce6d",
+    "templates/store.sh": "5916773d1d43c3645bf3bf82864d7b0d3ce6b7d3b4dc22ea0005ea4c4e6bf6fb",
+    "env/store_0.sh": "b2bd8971d418ca8ae9decd085cdf6dc6698be0df24191ff5c906729eb5c410d3",
+    "params/store_0.json": "1e2540285db9a4f8babee81f44c4ff96fa067d6ea5aa877873b04e6adff88959",
+    "scripts/store_0.sh": "9d367ff28b7126a9d6e5290419534fb1436212ee393f129a6794be0b565c05ac",
+    "diffs/store.diff": "bf6e2dfd1955c3d37dfe19643ee77577eafddf6f94b47afc5a977a5617e9aae8",
+    "baseline/router.sh": "bdef3e9b25a209cc3c8078809b4ba18e58ad8d0e5b00cc5d8d40712150d95409",
+    "templates/router.sh": "8a5ef71fa37804ffe61e6e2e047c8b57662f42e61d78bf118bb71fead67b740e",
+    "env/router_0.sh": "ee5e694f1c15dfd68fba3abfc250f066bf9b321c46f34b6159fd004a09e822ec",
+    "params/router_0.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "scripts/router_0.sh": "b6ae88d23fed83216f5b0f21e6c9b5605e93b2aea4625999ab165d6614279dfd",
+    "diffs/router.diff": "ea0a62ce4f7104d3895e84c6c1d8d56aa315cf87d898e6025e0af21b1011e6a8",
+    "baseline/prefill.sh": "32e0e7dfb2603037c5a9e9af55be52099f0e662483fd185cef0b51be71be1ebe",
+    "templates/prefill.sh": "50886509891e2e778a3b216cb38ea7d35f81966c09773efbb95aceea273aa199",
+    "env/prefill_p0_rank0.sh": "2ab254cafa4ca4ebd87d6baeeb2ba028a64eac58c83be0e44def43e5dc71a894",
+    "params/prefill_p0_rank0.json": "13b83241e5d46e9758776dae0182f6589c253836a19d24402a1262a0ba73b00e",
+    "scripts/prefill_p0_rank0.sh": "2310b1919cd430ccd5b4b8be030ea50d46c972b58472e9cd81282e855f499f1e",
+    "diffs/prefill.diff": "1d7473a1422c0cba8160f1aaff20dac45412efe207ebd44ad41e841d193c2b58",
+    "baseline/decode_2node.sh": "ab73b506ee4ca7f896b5dbebe1cf6b50a82d6804a50a338d7881c812d15a9382",
+    "templates/decode_2node.sh": "538376d75fbb9571a3592702322683a20c65902f8135f9f28b7cb5031d5e37a4",
+    "env/decode_d0_rank0.sh": "5792cabd15f6c14985deae37f064a9f9922aa6acee7d1bbbbbf52c7bb57afdaa",
+    "params/decode_d0_rank0.json": "6b7ce1fa5f31eef827394381dd58bb6aae2cf2a9347ad81c52e7f925911a7520",
+    "scripts/decode_d0_rank0.sh": "a1a03db53fc6c72198fcc4d79cd2320ac739efcf79e36007e970d5136752693b",
+    "diffs/decode_2node.diff": "1502c3466efd93334b8161c89d67c7c8d12c2a182229bd224b928a1f8f0f85f9",
+    "env/decode_d0_rank1.sh": "ae9e022d222d04b3ef5b6e26843f5962c12e6294ad10c983a3c9084ee9ee9deb",
+    "params/decode_d0_rank1.json": "6b7ce1fa5f31eef827394381dd58bb6aae2cf2a9347ad81c52e7f925911a7520",
+    "scripts/decode_d0_rank1.sh": "28ad08070d55ac5c092c7b6b710475656933de60e5dfa42f1ae7b85ab4987eaa",
+    "inputs/config.json": "3dd9b2baad52174382cd8615a438c2fe246395e3ed305853d0a6bd2412523a8f",
+    "inputs/overlay.json": "9d7766df121721ff7ac7a7c63d9c4df21b63d5c9362ce74f960d57140d407063"
+  }
+}

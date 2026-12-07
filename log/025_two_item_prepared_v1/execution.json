@@ -1,0 +1,19 @@
+{
+  "status": "prepared",
+  "policy": {
+    "cache": "clear",
+    "on_benchmark_failure": "continue"
+  },
+  "items": [
+    {
+      "name": "first_p8_c12_docs1",
+      "directory": "01_first_p8_c12_docs1",
+      "status": "pending"
+    },
+    {
+      "name": "last_p24_c24_docs1",
+      "directory": "02_last_p24_c24_docs1",
+      "status": "pending"
+    }
+  ]
+}

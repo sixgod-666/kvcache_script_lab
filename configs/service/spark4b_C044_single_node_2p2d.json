@@ -1,0 +1,54 @@
+{
+  "model": "spark_x2_5_4b",
+  "baseline": "run_20261128_020507",
+  "mode": "preview",
+  "preparation": {
+    "status": "configuration_only_adapter_pending",
+    "reference_case": "015/C044",
+    "reference_run": "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/log/015_4B_rollback_matrix_20261127/20261128_132135_203-long-doc-qa",
+    "notes": [
+      "020507 is the archived CPU baseline; L4 must use C044 actual-run evidence, not generic 300B overlay",
+      "User explicitly retains small_model as the target; it was not listed among running containers on node24",
+      "Four independent TP2 replicas, not a distributed four-rank group",
+      "Current framework topology/template adapters do not yet support these historical 4B nohup scripts",
+      "No service generation, execution, installation, cache cleanup or container creation authorized by this configuration",
+      "DFS clear support for this 4B path is not implemented; do not substitute the 300B cache root"
+    ]
+  },
+  "deployment": {
+    "id": "spark4b_C044_single_node_2p2d",
+    "model": "spark_x2_5_4b",
+    "kind": "pd",
+    "baseline_manifest": "models/spark_x2_5_4b/baselines/run_20261128_020507/manifest.json",
+    "default_container": "small_model",
+    "master": {"host": "10.113.129.24", "service_ip": "10.113.129.24", "port": 50156, "metadata_port": 8095, "metrics_port": 9014},
+    "store": {"host": "10.113.129.24", "service_ip": "10.113.129.24", "port": 50052, "http_port": 9300, "global_segment_size": "50GB"},
+    "router": {"host": "10.113.129.24", "service_ip": "10.113.129.24", "port": 30320},
+    "groups": [
+      {"id": "p0", "role": "prefill", "baseline_script": "prefill_1", "device_env": "HIP_VISIBLE_DEVICES", "members": [{"rank": 0, "host": "10.113.129.24", "service_ip": "10.113.129.24", "device_ids": [0, 1], "port": 30000, "bootstrap_port": 31820}], "overrides": {"cli": {"max-running-requests": "12"}}},
+      {"id": "p1", "role": "prefill", "baseline_script": "prefill_2", "device_env": "HIP_VISIBLE_DEVICES", "members": [{"rank": 0, "host": "10.113.129.24", "service_ip": "10.113.129.24", "device_ids": [2, 3], "port": 20001, "bootstrap_port": 31821}], "overrides": {"cli": {"max-running-requests": "12"}}},
+      {"id": "d0", "role": "decode", "baseline_script": "decode_1", "device_env": "HIP_VISIBLE_DEVICES", "members": [{"rank": 0, "host": "10.113.129.24", "service_ip": "10.113.129.24", "device_ids": [4, 5], "port": 30001}]},
+      {"id": "d1", "role": "decode", "baseline_script": "decode_2", "device_env": "HIP_VISIBLE_DEVICES", "members": [{"rank": 0, "host": "10.113.129.24", "service_ip": "10.113.129.24", "device_ids": [6, 7], "port": 30002}]}
+    ]
+  },
+  "cache_reference": {
+    "type": "DFS",
+    "root": "/mnt/DFS_test4/yb_space/dfs_4b_015/",
+    "bucket_capacity_bytes": 4294967296,
+    "master_max_bucket_count": 768,
+    "ready_bucket_count": "not_explicit_in_reviewed_scripts",
+    "prefetch_workers": 1,
+    "prefetch_max_requests": 12,
+    "poll_timeout_ms": 400,
+    "batch_read_merge_enabled": "1",
+    "batch_read_threads": "32",
+    "prefill_local_buffer_bytes": "1073741824",
+    "prefill_offload_local_buffer_bytes": "1048576",
+    "client_unified_buffer_bytes": "0",
+    "model_path": "/ai_data/models/Spark-X2.5-4B/",
+    "chat_template": "/guofy/packages/Spark_config/chat_template.jinja",
+    "served_model_name": "spark-x2.5-4b",
+    "source_prefill_command": "env -u MC_FORCE_TCP -u LD_PRELOAD python -m sglang.launch_server",
+    "source_decode_command": "sglang serve"
+  }
+}

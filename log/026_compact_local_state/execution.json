@@ -1,0 +1,31 @@
+{
+  "status": "prepared",
+  "policy": {
+    "cache": "clear",
+    "on_benchmark_failure": "continue"
+  },
+  "items": [
+    {
+      "name": "C003_compact_p8_c12",
+      "output_dir": "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_compact_local_preview\\C003_compact_p8_c12",
+      "status": "prepared",
+      "references": {
+        "service_config": "configs/service/spark300b_p8.json",
+        "service_sha256": "d57ca4d231c17025c08dff28344018f98eb82dc38f3121217290d49d4bce4fb6",
+        "workload_config": "configs/workload/longdoc_64k_1doc_c12.json",
+        "workload_sha256": "5e3d96db7fd7a002f5e06de60f3329d9ef63448bdb0b8d70fc7558456176e8aa"
+      }
+    },
+    {
+      "name": "C004_compact_p24_c24",
+      "output_dir": "D:\\projects\\01_kvcache_test\\kvcache_script_lab\\log\\026_compact_local_preview\\C004_compact_p24_c24",
+      "status": "prepared",
+      "references": {
+        "service_config": "configs/service/spark300b_p24.json",
+        "service_sha256": "dfe65dfc440a297c7a62002c3acb4ecabd2f0e46d7f5b7f7a1cf31d507f45073",
+        "workload_config": "configs/workload/longdoc_64k_1doc_c24.json",
+        "workload_sha256": "5648583ba110b180bb2c866491b9b4dbb4f861c7f9d9f6ff1d90e2394e89c154"
+      }
+    }
+  ]
+}

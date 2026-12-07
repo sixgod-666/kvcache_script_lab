@@ -1,0 +1,7 @@
+{
+  "mooncake-enable-page-wise-load": true,
+  "mooncake-enable-waiting-queue-dfs-prefetch": true,
+  "mooncake-waiting-queue-dfs-prefetch-workers": "4",
+  "mooncake-waiting-queue-dfs-prefetch-max-requests": "12",
+  "max-running-requests": "8"
+}

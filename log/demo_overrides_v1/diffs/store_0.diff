@@ -1,0 +1,48 @@
+--- baseline/store
++++ scripts/store_0
+@@ -3,15 +3,16 @@
+ 
+ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ cd "$SCRIPT_DIR"
++export LOG_DIR="${SCRIPT_DIR}/../services/store_0"
+ 
+-export NODE_IP="${NODE_IP:-12.6.14.32}"
+-export MASTER_HOST="${MASTER_HOST:-12.6.14.31}"
+-export MASTER_PORT="${MASTER_PORT:-50156}"
+-export METADATA_PORT="${METADATA_PORT:-8095}"
++export NODE_IP=192.0.2.11
++export MASTER_HOST=192.0.2.10
++export MASTER_PORT=50156
++export METADATA_PORT=8095
+ 
+-export STORE_BIND_HOST="${STORE_BIND_HOST:-$NODE_IP}"
+-export STORE_PORT="${STORE_PORT:-50052}"
+-export STORE_HTTP_PORT="${STORE_HTTP_PORT:-9300}"
++export STORE_BIND_HOST=192.0.2.11
++export STORE_PORT=50052
++export STORE_HTTP_PORT=9300
+ export STORE_GLOBAL_SEGMENT_SIZE="${STORE_GLOBAL_SEGMENT_SIZE:-256gb}" # 容量大小,根据节点实际容量大小设置
+ export MOONCAKE_PROTOCOL="${MOONCAKE_PROTOCOL:-rdma}"
+ export RDMA_DEVICES="${RDMA_DEVICES:-shca_0,shca_1,shca_2,shca_3}"
+@@ -30,7 +31,21 @@
+   exit 1
+ }
+ 
++# ==================== L4/DFS专属参数 ====================
++export MOONCAKE_ENABLE_DFS=1
++export MOONCAKE_OFFLOAD_ENABLED=True
++export MOONCAKE_DFS_FS_ADAPTER=posix
++export MOONCAKE_DFS_ROOT_DIR=__DFS_CACHE_ROOT__
++export MOONCAKE_DFS_ALLOCATOR_TYPE=bucket
++export MOONCAKE_DFS_BUCKET_CAPACITY=4294967296
++export MOONCAKE_OFFLOAD_FILE_STORAGE_PATH=__DFS_CACHE_ROOT__
++export MOONCAKE_OFFLOAD_STORAGE_BACKEND_DESCRIPTOR=distributed_storage_backend
++export MOONCAKE_OFFLOAD_LOCAL_BUFFER_SIZE_BYTES=1048576
++export MC_STORE_DFS_UNIFIED_BUFFER_SIZE_BYTES=0
++export MC_DISABLE_HIP=1
++# ==================== L4/DFS环境结束 ====================
+ exec env -u MC_FORCE_TCP -u LD_PRELOAD mooncake_client \
++  --enable_offload=true \
+   --host="$STORE_BIND_HOST" \
+   --port="$STORE_PORT" \
+   --master_server_address="$MASTER_HOST:$MASTER_PORT" \

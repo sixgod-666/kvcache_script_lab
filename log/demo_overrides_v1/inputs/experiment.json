@@ -1,0 +1,26 @@
+{
+  "id": "example_multi_pd_overrides",
+  "mode": "preview",
+  "model": "spark_300b",
+  "deployment": "models/spark_300b/deployments/example_multi_pd.json",
+  "overlay": "overlays/l4/multi_pd_profile.json",
+  "overrides": {
+    "groups": {
+      "p1": {
+        "cli": {
+          "max-running-requests": "8"
+        },
+        "env": {
+          "MOONCAKE_DFS_BATCH_READ_THREADS": "16"
+        }
+      }
+    },
+    "instances": {
+      "decode_d0_rank1": {
+        "env": {
+          "KVCACHE_LAB_EXAMPLE_LABEL": "decode rank 1 only"
+        }
+      }
+    }
+  }
+}

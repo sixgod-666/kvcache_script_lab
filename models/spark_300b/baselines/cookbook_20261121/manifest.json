@@ -1,0 +1,29 @@
+{
+  "source_sha256": "7f37ac9361ef307641dc18cc191ec4d9776ac315e1974fb50d4384f9168a16c8",
+  "scripts": {
+    "master": {
+      "path": "scripts/master.sh",
+      "sha256": "603501b2d992b5bf5729e8356e1cbe7236f320bc74b8e8a26c56ae898ff94004"
+    },
+    "store": {
+      "path": "scripts/store.sh",
+      "sha256": "8fb3fc0ea521141ed72511635d69f2de9d9592fc5073735eb99bb26215f8ce6d"
+    },
+    "prefill": {
+      "path": "scripts/prefill.sh",
+      "sha256": "5b94284453b86438daac89b62f023524b2be31930a0b2203326275669c1715d3"
+    },
+    "decode_2node": {
+      "path": "scripts/decode_2node.sh",
+      "sha256": "02e6bf244b379e54fc47bd51ce4e43ee8be2ac09d0e1309e92be09929595b17a"
+    },
+    "decode_4node": {
+      "path": "scripts/decode_4node.sh",
+      "sha256": "d75bf2ffd2259d4f3ce647afa4b31603ff5ea374a173dd62910c9efa8958e463"
+    },
+    "router": {
+      "path": "scripts/router.sh",
+      "sha256": "bdef3e9b25a209cc3c8078809b4ba18e58ad8d0e5b00cc5d8d40712150d95409"
+    }
+  }
+}

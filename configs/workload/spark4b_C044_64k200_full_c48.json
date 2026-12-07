@@ -1,0 +1,24 @@
+{
+  "test": {
+    "type": "long_doc_qa",
+    "execution": {
+      "host": "10.113.129.24",
+      "container": "small_model",
+      "python": "python3",
+      "tool_path": "/mnt/DFS_test4/yb_space/xpro/kvcache_auto_test_small/tools/lmcache_benchmarks/long_doc_qa/long_doc_qa.py"
+    },
+    "target": {
+      "base_url": "http://10.113.129.24:30320/v1",
+      "model": "Spark-X2.5-4B"
+    },
+    "parameters": {
+      "document_length": 65536,
+      "num_documents": 200,
+      "output_len": 1,
+      "repeat_count": 1,
+      "repeat_mode": "tile",
+      "max_inflight_requests": 48,
+      "tokenizer": "/ai_data/models/Spark-X2.5-4B/"
+    }
+  }
+}

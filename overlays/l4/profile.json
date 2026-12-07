@@ -1,0 +1,87 @@
+{
+  "id": "l4_import_v1",
+  "source_sha256": "e4d148898e763b22591fa4dcdf59dd93a8309a7bc1e554d1ba7d5fc6c65cee99",
+  "compatible_deployments": [
+    "pd_cp8ep8_dp16ep16",
+    "pd_cp8ep8_dp16ep32"
+  ],
+  "roles": {
+    "master": {
+      "env": {
+        "MOONCAKE_ENABLE_DFS": "1",
+        "MOONCAKE_DFS_FS_ADAPTER": "posix",
+        "MOONCAKE_DFS_ROOT_DIR": "__DFS_CACHE_ROOT__",
+        "MOONCAKE_DFS_ALLOCATOR_TYPE": "bucket",
+        "MOONCAKE_DFS_BUCKET_CAPACITY": "4294967296",
+        "MOONCAKE_DFS_MAX_BUCKET_COUNT": "4096",
+        "MOONCAKE_DFS_EVICTION_HIGH_WATERMARK": "0.80",
+        "MOONCAKE_DFS_EVICTION_LOW_WATERMARK": "0.60",
+        "MOONCAKE_DFS_EVICTION_CHECK_INTERVAL": "2",
+        "MOONCAKE_DFS_DEFERRED_FREE_SECONDS": "10",
+        "MOONCAKE_OFFLOAD_DFS_HEARTBEAT_INTERVAL_SECONDS": "30"
+      },
+      "cli": {
+        "default_kv_lease_ttl": "30000",
+        "enable_offload": "true"
+      }
+    },
+    "store": {
+      "env": {
+        "MOONCAKE_ENABLE_DFS": "1",
+        "MOONCAKE_OFFLOAD_ENABLED": "True",
+        "MOONCAKE_DFS_FS_ADAPTER": "posix",
+        "MOONCAKE_DFS_ROOT_DIR": "__DFS_CACHE_ROOT__",
+        "MOONCAKE_DFS_ALLOCATOR_TYPE": "bucket",
+        "MOONCAKE_DFS_BUCKET_CAPACITY": "4294967296",
+        "MOONCAKE_OFFLOAD_FILE_STORAGE_PATH": "__DFS_CACHE_ROOT__",
+        "MOONCAKE_OFFLOAD_STORAGE_BACKEND_DESCRIPTOR": "distributed_storage_backend",
+        "MOONCAKE_OFFLOAD_LOCAL_BUFFER_SIZE_BYTES": "1048576",
+        "MC_STORE_DFS_UNIFIED_BUFFER_SIZE_BYTES": "0",
+        "MC_DISABLE_HIP": "1"
+      },
+      "cli": {
+        "enable_offload": "true"
+      }
+    },
+    "prefill": {
+      "env": {
+        "MOONCAKE_ENABLE_DFS": "1",
+        "MOONCAKE_DFS_FS_ADAPTER": "posix",
+        "MOONCAKE_DFS_ROOT_DIR": "__DFS_CACHE_ROOT__",
+        "MOONCAKE_DFS_ALLOCATOR_TYPE": "bucket",
+        "MOONCAKE_DFS_BUCKET_CAPACITY": "4294967296",
+        "MOONCAKE_ENABLE_SSD_OFFLOAD": "1",
+        "MOONCAKE_OFFLOAD_STORAGE_BACKEND_DESCRIPTOR": "distributed_storage_backend",
+        "MOONCAKE_OFFLOAD_FILE_STORAGE_PATH": "__DFS_CACHE_ROOT__",
+        "MOONCAKE_DFS_BATCH_READ_THREADS": "32",
+        "SGLANG_UVICORN_WORKER_HEALTHCHECK_TIMEOUT": "60",
+        "MOONCAKE_DFS_FORCE_ONE_REPLICA": "True",
+        "MOONCAKE_DFS_BATCH_READ_MERGE_ENABLED": "1",
+        "MC_STORE_MEMCPY": "1",
+        "MOONCAKE_OFFLOAD_LOCAL_BUFFER_SIZE_BYTES": "1048576",
+        "SGLANG_TIMEOUT_KEEP_ALIVE": "75",
+        "SGLANG_MOONCAKE_SESSION_REFRESH_AGE_S": "5",
+        "MOONCAKE_MASTER_METRICS_PORT": "9014",
+        "SGLANG_MOONCAKE_LOCAL_BUFFER_SIZE": "1073741824",
+        "MC_DISABLE_HIP": "1",
+        "MC_STORE_DFS_READ_TRACE": "1",
+        "SGLANG_MOONCAKE_ENABLE_PREFETCH_BATCHING": "1",
+        "SGLANG_HICACHE_DIRECT_STORAGE_PAGE_SIZE": "128"
+      },
+      "cli": {
+        "mooncake-enable-page-wise-load": "true",
+        "mooncake-enable-waiting-queue-dfs-prefetch": "true",
+        "mooncake-waiting-queue-dfs-prefetch-workers": "4",
+        "mooncake-waiting-queue-dfs-prefetch-max-requests": "12"
+      }
+    }
+  },
+  "warnings": [
+    "DFS root unresolved: __DFS_CACHE_ROOT__",
+    "Master/Store require external LOG_DIR",
+    "Router addresses differ from P/D defaults",
+    "Runtime package compatibility not verified",
+    "MOONCAKE_EXT_DIR temporary path excluded; optional observability not enabled",
+    "Baseline cache attachment completeness not verified; no services or cleanup executed"
+  ]
+}
