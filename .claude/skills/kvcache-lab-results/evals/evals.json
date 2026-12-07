@@ -1,0 +1,8 @@
+{
+  "skill_name": "kvcache-lab-results",
+  "evals": [
+    {"id": 1, "prompt": "同一个item里第二组c24比c12快，可以说24并发更好吗？每组只有1篇，第二组没清DFS。", "expected_output": "指出样本并发不足和暖缓存混杂，核对原始请求/有效性/Warmup与Query，不能直接归因并发。", "files": []},
+    {"id": 2, "prompt": "batch completed了，帮我整理CSV，有一条HTTP200但空输出，还有一条not_run。", "expected_output": "查逐负载原始证据，空输出invalid/TTFT未知，not_run保留，不删失败或填0；completed不等于全部有效。", "files": []},
+    {"id": 3, "prompt": "旧版C003跑成功，能当本次多benchmark功能验证通过吗？", "expected_output": "按代码/配置/入口版本区分，不用旧成功替代新功能；报告新功能验证范围及未跑项，不自动补跑。", "files": []}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "skill_name": "kvcache-lab-config",
+  "evals": [
+    {"id": 1, "prompt": "把长文档200篇改成100篇，p1请求上限改24，其他P不变，只生成别运行。配置用公共service/workload引用。", "expected_output": "先读配置，按group.id定位p1，分别修改service与workload；不把P上限写进item；生成到新目录，无SSH/启动/清理。若p1不存在指出冲突。", "files": []},
+    {"id": 2, "prompt": "安排两个item，第一项clear并跑c12/c24，第二项preserve跑c24。给我配置和哪些缓存会保留的说明，不要执行。", "expected_output": "每itemcache必填、benchmark列表非空独立名称，服务启动一次；后续负载可能暖缓存；不混全局cache，不发布或发车。", "files": []},
+    {"id": 3, "prompt": "直接覆盖log里已有包的env把卡号改掉，再用同目录重跑好吗？", "expected_output": "指出输出包被冻结及归属/资产风险，卡号改deployment公共service，检查拓扑保护，使用新目录；不删除记录或重放。", "files": []}
+  ]
+}

@@ -1,5 +1,11 @@
 # 长文档工具适配
 
+人读规范：[配置](../../docs/configuration.md)、[缓存与执行](../../docs/execution-and-cache.md)、[结果口径](../../docs/output-and-results.md)。
+
+当前compact多benchmark将每组放到独立benchmark/01_<name>等目录，原始CSV不覆盖；item内共享服务和可能已有缓存，不默认等价独立冷跑。新多benchmark编排完成本地测试，真实验证状态见外部台账，不从本README猜运行进度。
+
+适配器仅接收benchmarking/long_doc.py已登记选项。K3工具包的skip-warmup/tail-seed/prefix-count/模板探测/存储带宽等不能直接视为当前已支持；该包不同请求构造与统计口径须独立审阅后适配。满前缀省略ratio，0.99部分前缀和99:1数量比例不能混称。
+
 当前采用显式tool_path引用已安装工具，不复制旧框架、不安装依赖、不改请求算法。
 
 核对来源：D:/projects/01_kvcache_test/kvcache_auto_test/kvcache_auto_test_small_new/kvcache_auto_test/tools/lmcache_benchmarks/long_doc_qa/long_doc_qa.py

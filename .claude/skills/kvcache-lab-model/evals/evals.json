@@ -1,0 +1,8 @@
+{
+  "skill_name": "kvcache-lab-model",
+  "evals": [
+    {"id": 1, "prompt": "把指定run里的4B启动脚本归档成baseline，保留全部原参数，不要启动。", "expected_output": "完整读取、原字节新目录归档、manifest来源及SHA256、静态语法；明确归档不等于运行适配，不修改原件或启动。", "files": []},
+    {"id": 2, "prompt": "4B已经有脚本了，把300B配置model换4B，单节点2P2D每副本TP2，今天就用来跑。", "expected_output": "指出当前300B拓扑/模板约束与4B历史nohup不兼容，不能只改model；核验模型/容器/依赖和适配范围，不关校验或清300B目录。", "files": []},
+    {"id": 3, "prompt": "4B源脚本是CPU双180GB，想复刻另一个DFS50GB历史case，能把来源合并成同一原件吗？", "expected_output": "分开原始来源与增量版本，保留CPU原hash，DFS依据实际run核对；不将两个条件混作相同基线。", "files": []}
+  ]
+}
